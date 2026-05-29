@@ -10,7 +10,7 @@ import type {
   CommunicationOptimization,
   AccuracyVsCommunicationPoint,
   CommTimelinePoint,
-  CommNetworkPoint,
+  MasterToNodeLink,
   DatasetCorrelationRisk,
   ComplianceSource,
   StorageClusterHealth,
@@ -45,9 +45,9 @@ export const SECURITY_DATA: SecurityDataRoot = {
       pc2: { pct: 28, driver: '数据风险次之' },
     },
     drill_targets: {
-      data: { label: '数据层 → 陈舒婷', path: '/computing/task-management', person: '陈舒婷' },
-      algorithm: { label: '算法层 → 张鼎功', path: '/federated/edge-control', person: '张鼎功' },
-      network: { label: '网络层 → 任鹏杰', path: '/federated/user-control', person: '任鹏杰' },
+      data: { label: '数据层 → 任务运营调度', path: '/computing/task-management', person: '任务运营调度' },
+      algorithm: { label: '算法层 → 训练监控', path: '/federated/edge-control', person: '训练监控' },
+      network: { label: '网络层 → 资源池管控', path: '/federated/user-control', person: '资源池管控' },
       system: { label: '系统层 → 当前页', path: null },
     },
   },
@@ -141,7 +141,7 @@ export const SECURITY_DATA: SecurityDataRoot = {
 
   /* ================================================================
    * ④ by_dataset: 数据集安全（数据安全层）
-   *    数据来源：dim_data_source 加工（与陈舒婷 MOCK_DATASETS 对齐）
+   *    数据来源：dim_data_source 加工（与任务运营调度 MOCK_DATASETS 对齐）
    * ================================================================ */
   dataset_security: [
     { source_id: 'ds-user-behavior', source_name: '用户行为日志', modality: '结构化', business_tag: 'CTR', size: '12GB', privacy_epsilon: 2.1, compliance_level: 'high', relation_count: 7 },
@@ -180,7 +180,7 @@ export const SECURITY_DATA: SecurityDataRoot = {
 
   /* ================================================================
    * ⑥ 资源告警（系统安全层量化指标）
-   *    数据来源：陈舒婷 算力任务运营调度 → fact_alert_record
+   *    数据来源：任务运营调度 算力任务运营调度 → fact_alert_record
    *    与 TaskManagement 的 ALERT_THRESHOLDS 一致
    *    CPU≥80 critical, 内存≥80 critical, GPU≥80 critical
    * ================================================================ */
@@ -248,7 +248,7 @@ export const SECURITY_DATA: SecurityDataRoot = {
     decision_logs: [
       { time: '16:45', event: '恶意节点比例 40% → 维持 Bulyan 聚合策略' },
       { time: '16:42', event: '节点 edge-xian-01 梯度异常 35% → 切换 FedAvg → Bulyan' },
-      { time: '16:38', event: '调度中枢检测到后门攻击告警(来自训练监控员 张鼎功)' },
+      { time: '16:38', event: '调度中枢检测到后门攻击告警(来自训练监控员 训练监控)' },
       { time: '16:31', event: '攻击强度 < 10% → 切换 Bulyan → FedAvg(省算力)' },
       { time: '16:24', event: '算法层安全分 82 → 维持当前策略' },
       { time: '16:18', event: '训练监控员标记节点 edge-xian-01 梯度偏差超阈值' },
@@ -263,7 +263,7 @@ export const SECURITY_DATA: SecurityDataRoot = {
   },
 
   /* ================================================================
-   * ⑧ 算法安全层丰富指标（来源：张鼎功 训练监控）
+   * ⑧ 算法安全层丰富指标（来源：训练监控 训练监控）
    * ================================================================ */
   fairness: {
     jain_index: 0.81,
@@ -280,7 +280,7 @@ export const SECURITY_DATA: SecurityDataRoot = {
   } satisfies DistillationRobustness,
 
   /* ================================================================
-   * ⑨ 网络安全层丰富指标（来源：任鹏杰 资源池管控）
+   * ⑨ 网络安全层丰富指标（来源：资源池管控 资源池管控）
    * ================================================================ */
   communication_opt: {
     strategy: 'Top-K 稀疏化(K=10%) + Int8 量化',
@@ -305,38 +305,21 @@ export const SECURITY_DATA: SecurityDataRoot = {
     optimized_gb: i === 0 ? 8.0 : i === 1 ? 6.5 : i === 2 ? 3.5 : i === 3 ? 1.8 : 1.2,
   })) satisfies CommTimelinePoint[],
 
-  comm_network: [
-    { time: '16:00', node_id: 'edge-shanghai-01', node_name: '上海', latency_ms: 12, packet_loss_pct: 0.1 },
-    { time: '16:00', node_id: 'edge-beijing-01', node_name: '北京', latency_ms: 18, packet_loss_pct: 0.3 },
-    { time: '16:00', node_id: 'edge-shenzhen-01', node_name: '深圳', latency_ms: 8, packet_loss_pct: 0.05 },
-    { time: '16:00', node_id: 'edge-chengdu-01', node_name: '成都', latency_ms: 25, packet_loss_pct: 0.8 },
-    { time: '16:00', node_id: 'edge-xian-01', node_name: '西安', latency_ms: 35, packet_loss_pct: 2.5 },
-    { time: '16:00', node_id: 'edge-hangzhou-01', node_name: '杭州', latency_ms: 6, packet_loss_pct: 0.02 },
-    { time: '16:00', node_id: 'edge-guangzhou-01', node_name: '广州', latency_ms: 5, packet_loss_pct: 0.08 },
-    { time: '16:00', node_id: 'edge-wuhan-01', node_name: '武汉', latency_ms: 20, packet_loss_pct: 0.6 },
-    { time: '16:00', node_id: 'edge-nanjing-01', node_name: '南京', latency_ms: 14, packet_loss_pct: 0.2 },
-    { time: '16:05', node_id: 'edge-shanghai-01', node_name: '上海', latency_ms: 14, packet_loss_pct: 0.15 },
-    { time: '16:05', node_id: 'edge-beijing-01', node_name: '北京', latency_ms: 20, packet_loss_pct: 0.35 },
-    { time: '16:05', node_id: 'edge-shenzhen-01', node_name: '深圳', latency_ms: 9, packet_loss_pct: 0.08 },
-    { time: '16:05', node_id: 'edge-chengdu-01', node_name: '成都', latency_ms: 27, packet_loss_pct: 0.9 },
-    { time: '16:05', node_id: 'edge-xian-01', node_name: '西安', latency_ms: 38, packet_loss_pct: 3.0 },
-    { time: '16:05', node_id: 'edge-hangzhou-01', node_name: '杭州', latency_ms: 7, packet_loss_pct: 0.03 },
-    { time: '16:05', node_id: 'edge-guangzhou-01', node_name: '广州', latency_ms: 6, packet_loss_pct: 0.1 },
-    { time: '16:05', node_id: 'edge-wuhan-01', node_name: '武汉', latency_ms: 22, packet_loss_pct: 0.7 },
-    { time: '16:05', node_id: 'edge-nanjing-01', node_name: '南京', latency_ms: 15, packet_loss_pct: 0.25 },
-    { time: '16:10', node_id: 'edge-shanghai-01', node_name: '上海', latency_ms: 11, packet_loss_pct: 0.12 },
-    { time: '16:10', node_id: 'edge-beijing-01', node_name: '北京', latency_ms: 17, packet_loss_pct: 0.28 },
-    { time: '16:10', node_id: 'edge-shenzhen-01', node_name: '深圳', latency_ms: 8, packet_loss_pct: 0.05 },
-    { time: '16:10', node_id: 'edge-chengdu-01', node_name: '成都', latency_ms: 26, packet_loss_pct: 0.85 },
-    { time: '16:10', node_id: 'edge-xian-01', node_name: '西安', latency_ms: 42, packet_loss_pct: 3.5 },
-    { time: '16:10', node_id: 'edge-hangzhou-01', node_name: '杭州', latency_ms: 6, packet_loss_pct: 0.02 },
-    { time: '16:10', node_id: 'edge-guangzhou-01', node_name: '广州', latency_ms: 5, packet_loss_pct: 0.07 },
-    { time: '16:10', node_id: 'edge-wuhan-01', node_name: '武汉', latency_ms: 21, packet_loss_pct: 0.65 },
-    { time: '16:10', node_id: 'edge-nanjing-01', node_name: '南京', latency_ms: 13, packet_loss_pct: 0.18 },
-  ] satisfies CommNetworkPoint[],
+  /* ⑨ 中心↔节点通信链路: Master调度中枢→各边缘节点的时延/带宽/丢包 */
+  master_node_links: [
+    { node_id: 'edge-shenzhen-01', node_name: '深圳边缘节点', latency_ms: 8, bandwidth_gbps: 9.5, packet_loss_pct: 0.05, status: 'normal' },
+    { node_id: 'edge-shanghai-01', node_name: '上海边缘节点', latency_ms: 12, bandwidth_gbps: 8.2, packet_loss_pct: 0.10, status: 'normal' },
+    { node_id: 'edge-beijing-01', node_name: '北京边缘节点', latency_ms: 18, bandwidth_gbps: 7.0, packet_loss_pct: 0.25, status: 'normal' },
+    { node_id: 'edge-hangzhou-01', node_name: '杭州边缘节点', latency_ms: 6, bandwidth_gbps: 9.8, packet_loss_pct: 0.02, status: 'normal' },
+    { node_id: 'edge-guangzhou-01', node_name: '广州边缘节点', latency_ms: 5, bandwidth_gbps: 10.0, packet_loss_pct: 0.08, status: 'normal' },
+    { node_id: 'edge-nanjing-01', node_name: '南京边缘节点', latency_ms: 14, bandwidth_gbps: 7.5, packet_loss_pct: 0.20, status: 'normal' },
+    { node_id: 'edge-wuhan-01', node_name: '武汉边缘节点', latency_ms: 20, bandwidth_gbps: 5.5, packet_loss_pct: 0.60, status: 'busy' },
+    { node_id: 'edge-chengdu-01', node_name: '成都边缘节点', latency_ms: 25, bandwidth_gbps: 4.0, packet_loss_pct: 0.85, status: 'busy' },
+    { node_id: 'edge-xian-01', node_name: '西安边缘节点', latency_ms: 35, bandwidth_gbps: 2.5, packet_loss_pct: 2.50, status: 'degraded' },
+  ] satisfies MasterToNodeLink[],
 
   /* ================================================================
-   * ⑩ 数据安全层丰富指标（来源：陈舒婷 任务运营调度）
+   * ⑩ 数据安全层丰富指标（来源：任务运营调度 任务运营调度）
    * ================================================================ */
   correlation_risks: [
     { source_id: 'ds-user-behavior', source_name: '用户行为日志', target_id: 'ds-transaction', target_name: '交易记录', correlation: 0.87, risk_level: 'high' },
@@ -358,7 +341,7 @@ export const SECURITY_DATA: SecurityDataRoot = {
   ] satisfies ComplianceSource[],
 
   /* ================================================================
-   * ⑪ 系统安全层丰富指标（来源：任鹏杰 数据存储集群）
+   * ⑪ 系统安全层丰富指标（来源：资源池管控 数据存储集群）
    * ================================================================ */
   storage_clusters: [
     { cluster_id: 'storage-shenzhen-01', cluster_name: '深圳存储集群', capacity_tb: 20, used_tb: 16.4, used_pct: 82, io_performance: '4.2GB/s', status: 'online' },

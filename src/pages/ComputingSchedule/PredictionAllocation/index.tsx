@@ -3,7 +3,6 @@ import React from 'react';
 import { Row, Col, Card, Table, Tag } from 'antd';
 import { LineChart, BarChart, GaugeChart } from '@/components/Charts';
 import { generateTimeLabels, generateSeriesData, mockNodes } from '@/mock/data';
-import GlobalSecurityPosture from '../SecurityAssessment/GlobalSecurityPosture';
 
 /**
  * Computing Network Collaborative Prediction & Allocation - Module 2, Page 3
@@ -60,13 +59,6 @@ const PredictionAllocation: React.FC = () => {
               height={280}
             />
           </Card>
-        </Col>
-      </Row>
-
-      {/* 全局安全态势 — 位于拓扑与预测面板之间 */}
-      <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-        <Col span={24}>
-          <GlobalSecurityPosture />
         </Col>
       </Row>
 

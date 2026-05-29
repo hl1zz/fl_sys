@@ -198,7 +198,7 @@ const GlobalSecurityPosture: React.FC = () => {
 
         {/* 四宫格得分卡片 */}
         <Col span={18}>
-          <div style={{ display: 'flex', gap: 12 }}>
+          <div style={{ display: 'flex', gap: 12, height: '100%' }}>
             {layerOrder.map((layer) => (
               <div key={layer} style={{ flex: 1 }}>
                 <Card
@@ -208,28 +208,34 @@ const GlobalSecurityPosture: React.FC = () => {
                   styles={{
                     body: {
                       textAlign: 'center',
-                      padding: '12px 8px',
+                      padding: '10px 8px',
                       background: LAYER_BG[layer],
                       cursor: 'pointer',
                       borderRadius: 6,
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'center',
                     },
                   }}
                 >
                   <div style={{ fontSize: 22, color: LAYER_COLORS[layer], marginBottom: 2 }}>
                     {LAYER_ICONS[layer]}
                   </div>
-                  <Text strong style={{ fontSize: 13 }}>{SECURITY_LAYER_LABELS[layer]}</Text>
-                  <div style={{ fontSize: 32, fontWeight: 700, color: LAYER_COLORS[layer], lineHeight: 1.3 }}>
+                  <Text strong style={{ fontSize: 13, height: 20, lineHeight: '20px' }}>{SECURITY_LAYER_LABELS[layer]}</Text>
+                  <div style={{ fontSize: 32, fontWeight: 700, color: LAYER_COLORS[layer], lineHeight: 1.3, height: 44 }}>
                     {p.dimensions[layer].score}
                   </div>
-                  <Progress
-                    percent={p.dimensions[layer].score}
-                    size="small"
-                    strokeColor={LAYER_COLORS[layer]}
-                    showInfo={false}
-                  />
+                  <div style={{ height: 20, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Progress
+                      percent={p.dimensions[layer].score}
+                      size="small"
+                      strokeColor={LAYER_COLORS[layer]}
+                      showInfo={false}
+                    />
+                  </div>
                   <Tooltip title="点击查看完整计算过程">
-                    <Text type="secondary" style={{ fontSize: 10, display: 'block', marginTop: 4 }}>
+                    <Text type="secondary" style={{ fontSize: 10, display: 'block', height: 30, lineHeight: '15px', overflow: 'hidden' }}>
                       {miniFormulas[layer]}
                     </Text>
                   </Tooltip>

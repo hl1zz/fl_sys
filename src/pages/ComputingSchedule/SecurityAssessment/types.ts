@@ -82,7 +82,7 @@ export interface NodeSecurity {
   status: string;
 }
 
-/** 资源告警（来源：陈舒婷 算力任务运营调度 → fact_alert_record） */
+/** 资源告警（来源：任务运营调度 算力任务运营调度 → fact_alert_record） */
 export interface SecurityAlert {
   id: string;
   node_id: string;
@@ -226,7 +226,7 @@ export interface DistillationRobustness {
 }
 
 /* ================================================================
- * 网络安全层丰富指标（来源：任鹏杰 资源池管控）
+ * 网络安全层丰富指标（来源：资源池管控 资源池管控）
  * ================================================================ */
 
 /** 通信性能优化 */
@@ -255,17 +255,18 @@ export interface CommTimelinePoint {
   optimized_gb: number;
 }
 
-/** 中心↔节点实时通信网络 */
-export interface CommNetworkPoint {
-  time: string;
+/** 中心↔节点通信链路（Master → 各边缘节点的时延/带宽/丢包） */
+export interface MasterToNodeLink {
   node_id: string;
   node_name: string;
   latency_ms: number;
+  bandwidth_gbps: number;
   packet_loss_pct: number;
+  status: 'normal' | 'busy' | 'degraded';
 }
 
 /* ================================================================
- * 数据安全层丰富指标（来源：陈舒婷 任务运营调度）
+ * 数据安全层丰富指标（来源：任务运营调度 任务运营调度）
  * ================================================================ */
 
 /** 数据集关联风险 */
@@ -288,7 +289,7 @@ export interface ComplianceSource {
 }
 
 /* ================================================================
- * 系统安全层丰富指标（来源：任鹏杰 数据存储集群）
+ * 系统安全层丰富指标（来源：资源池管控 数据存储集群）
  * ================================================================ */
 
 /** 存储集群健康度 */
@@ -317,7 +318,7 @@ export interface SecurityDataRoot {
   communication_opt: CommunicationOptimization;
   accuracy_vs_comm: AccuracyVsCommunicationPoint[];
   comm_timeline: CommTimelinePoint[];
-  comm_network: CommNetworkPoint[];
+  master_node_links: MasterToNodeLink[];
   correlation_risks: DatasetCorrelationRisk[];
   compliance_sources: ComplianceSource[];
   storage_clusters: StorageClusterHealth[];

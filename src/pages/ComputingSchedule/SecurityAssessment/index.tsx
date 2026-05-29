@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { Row, Col, Card, Table, Tag, Tabs, Typography, Progress, Radio, Timeline, Statistic, Tooltip, Descriptions } from 'antd';
+import React, { useMemo, useState } from 'react';
+import { Row, Col, Card, Table, Tag, Tabs, Typography, Progress, Radio, Timeline, Statistic, Tooltip, Descriptions, Drawer, Avatar, Badge } from 'antd';
 import {
   DatabaseOutlined,
   ExperimentOutlined,
@@ -10,10 +10,12 @@ import {
   AlertOutlined,
   SwapOutlined,
   SafetyOutlined,
+  RobotOutlined,
 } from '@ant-design/icons';
 import ReactECharts from 'echarts-for-react';
 import GlobalSecurityPosture from './GlobalSecurityPosture';
 import SECURITY_DATA from './data';
+import ChatAssistant from '@/components/Chat/ChatAssistant';
 import type { NodeSecurity, TaskSecurity, DatasetSecurity, NetworkLinkSecurity, ConvergencePoint, StorageClusterHealth, DatasetCorrelationRisk, ComplianceSource } from './types';
 import { SECURITY_LAYER_LABELS } from './types';
 
@@ -47,6 +49,7 @@ const SecurityAssessment: React.FC = () => {
   const [selectedAlgo, setSelectedAlgo] = React.useState('Bulyan');
   const { algorithm_strategy: algo } = data;
   const summary = data.alert_summary;
+  const [chatOpen, setChatOpen] = useState(false);
 
   const currentCurves = useMemo(() => {
     return algo.convergence_curves.map((c) => ({
@@ -73,27 +76,21 @@ const SecurityAssessment: React.FC = () => {
     };
   }, [currentCurves]);
 
-  const commNetworkOption = useMemo(() => {
-    const times = [...new Set(data.comm_network.map(p => p.time))];
-    const nodes = [...new Set(data.comm_network.map(p => p.node_id))];
-    const colors = ['#1677ff', '#52c41a', '#faad14', '#eb2f96', '#ff4d4f', '#722ed1', '#13c2c2', '#f5222d', '#fa8c16'];
+  const masterNodeChartOption = useMemo(() => {
+    const sorted = [...data.master_node_links].sort((a, b) => a.latency_ms - b.latency_ms);
+    const names = sorted.map(l => l.node_name.replace('边缘节点', '').replace('边缘', ''));
     return {
-      tooltip: { trigger: 'axis' },
-      legend: { bottom: 0, type: 'scroll' as const },
-      xAxis: { type: 'category' as const, data: times, name: '时间' },
-      yAxis: { type: 'value' as const, name: '丢包率 (%)' },
-      series: nodes.map((nid, idx) => ({
-        name: data.comm_network.find(p => p.node_id === nid)?.node_name || nid,
-        type: 'line' as const,
-        data: times.map(t => {
-          const pt = data.comm_network.find(p => p.node_id === nid && p.time === t);
-          return pt ? pt.packet_loss_pct : null;
-        }),
-        lineStyle: { color: colors[idx % colors.length] },
-        itemStyle: { color: colors[idx % colors.length] },
-      })),
+      tooltip: { trigger: 'axis' as const, axisPointer: { type: 'shadow' as const } },
+      legend: { data: ['时延(ms)', '带宽(Gbps)'] },
+      grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+      xAxis: { type: 'value' as const },
+      yAxis: { type: 'category' as const, data: names },
+      series: [
+        { name: '时延(ms)', type: 'bar' as const, data: sorted.map(l => l.latency_ms), itemStyle: { color: '#1677ff' }, label: { show: true, position: 'right', formatter: '{c}ms' } },
+        { name: '带宽(Gbps)', type: 'bar' as const, data: sorted.map(l => l.bandwidth_gbps), itemStyle: { color: '#52c41a' }, label: { show: true, position: 'right', formatter: '{c}' } },
+      ],
     };
-  }, [data.comm_network]);
+  }, [data.master_node_links]);
 
   const nodeColumns = [
     { title: '节点名称', dataIndex: 'node_name', key: 'node_name' },
@@ -114,7 +111,7 @@ const SecurityAssessment: React.FC = () => {
       render: (v: number) => <Tag color={v <= 0.3 ? 'green' : v <= 0.6 ? 'gold' : 'red'}>{v}</Tag> },
     { title: '精度', dataIndex: 'current_accuracy', key: 'current_accuracy', render: (v: number) => `${(v * 100).toFixed(0)}%` },
     { title: '检测恶意节点比例', dataIndex: 'detected_malicious_ratio', key: 'detected_malicious_ratio',
-      render: (v: number) => <Tooltip title="张鼎功训练监控自动检测"><Progress percent={+(v * 100).toFixed(0)} size="small" strokeColor={v > 0.3 ? '#ff4d4f' : v > 0.15 ? '#faad14' : '#52c41a'} /></Tooltip> },
+      render: (v: number) => <Tooltip title="训练监控自动检测"><Progress percent={+(v * 100).toFixed(0)} size="small" strokeColor={v > 0.3 ? '#ff4d4f' : v > 0.15 ? '#faad14' : '#52c41a'} /></Tooltip> },
     { title: '攻击检测', dataIndex: 'attack_detected', key: 'attack_detected', render: (v: boolean, r: TaskSecurity) => v ? <Tag color="red">{r.attack_type}</Tag> : <Tag color="green">-</Tag> },
   ];
 
@@ -183,6 +180,7 @@ const SecurityAssessment: React.FC = () => {
   ];
 
   return (
+    <>
     <div>
       <GlobalSecurityPosture />
 
@@ -198,7 +196,7 @@ const SecurityAssessment: React.FC = () => {
               <>
                 <Card
                   title={<span><AlertOutlined style={{ color: summary.critical_count > 0 ? '#cf1322' : '#d46b08' }} /> 资源告警汇总</span>}
-                  extra={<Text type="secondary">来源: 算力任务运营调度(陈舒婷) → fact_alert_record · 告警阈值 CPU/内存/GPU ≥ 60 warning, ≥ 80 critical</Text>}
+                  extra={<Text type="secondary">来源: 算力任务运营调度 → fact_alert_record · 告警阈值 CPU/内存/GPU ≥ 60 warning, ≥ 80 critical</Text>}
                   style={{ marginBottom: 16 }}
                 >
                   <Row gutter={[16, 16]}>
@@ -282,7 +280,7 @@ const SecurityAssessment: React.FC = () => {
 
                 <Card
                   title={<span>⚡ 调度器性能<Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>任务分发延迟 · 调度速度异常=系统风险</Text></span>}
-                  extra={<Text type="secondary">来源: 调度中枢(陈圣杰) → fact_schedule_log</Text>}
+                  extra={<Text type="secondary">来源: 调度中枢 → fact_schedule_log</Text>}
                   style={{ marginBottom: 16 }}
                 >
                   <Row gutter={[16, 16]}>
@@ -309,7 +307,7 @@ const SecurityAssessment: React.FC = () => {
 
                 <Card
                   title={<span>💾 存储集群趋势<Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>容量使用率变化</Text></span>}
-                  extra={<Text type="secondary">来源: 资源池管控(任鹏杰) → 存储集群监控</Text>}
+                  extra={<Text type="secondary">来源: 资源池管控 → 存储集群监控</Text>}
                   style={{ marginBottom: 16 }}
                 >
                   <Row gutter={[16, 12]} style={{ marginBottom: 12 }}>
@@ -343,7 +341,7 @@ const SecurityAssessment: React.FC = () => {
               <>
                 <Card
                   title={<span>per-task · 运行中任务安全评估<Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>每个任务独立配置 (模型, 算法, 加密, ε, α) + 各自训练指标</Text></span>}
-                  extra={<Text type="secondary">来源: 张鼎功 训练监控(训练指标) + 陈舒婷 任务录入(ε/α配置)</Text>}
+                  extra={<Text type="secondary">来源: 训练监控 训练监控(训练指标) + 任务运营调度 任务录入(ε/α配置)</Text>}
                   style={{ marginBottom: 16 }}
                 >
                   <Table
@@ -402,7 +400,7 @@ const SecurityAssessment: React.FC = () => {
 
                 <Card
                   title={<span><Text strong>系统级 · 聚合指标</Text><Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>基于 {systemAgg?.task_count || 0} 个运行中任务拟合</Text></span>}
-                  extra={<Tooltip title="avg(Acc) = ΣAcc / N · max(恶意比) = MAX(各任务detected_malicious_ratio) · 受攻击数 = COUNT(attack_detected=true)"><Text type="secondary">来源: 张鼎功 训练监控 · 跨任务聚合计算</Text></Tooltip>}
+                  extra={<Tooltip title="avg(Acc) = ΣAcc / N · max(恶意比) = MAX(各任务detected_malicious_ratio) · 受攻击数 = COUNT(attack_detected=true)"><Text type="secondary">来源: 训练监控 训练监控 · 跨任务聚合计算</Text></Tooltip>}
                   style={{ marginBottom: 16 }}
                 >
                   <Row gutter={[16, 16]}>
@@ -435,7 +433,7 @@ const SecurityAssessment: React.FC = () => {
 
                 <Card
                   title={<span><Text strong>系统级 · 公平性与鲁棒性</Text><Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>跨任务公平性 + 知识蒸馏效果</Text></span>}
-                  extra={<Text type="secondary">来源: 张鼎功 训练监控</Text>}
+                  extra={<Text type="secondary">来源: 训练监控 训练监控</Text>}
                   style={{ marginBottom: 16 }}
                 >
                   <Row gutter={[16, 16]}>
@@ -482,7 +480,7 @@ const SecurityAssessment: React.FC = () => {
 
                 <Card
                   title={<span><RocketOutlined /> 系统级 · 算法策略决策中心<Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>RL监控所有运行中任务，跨任务检测攻击，推荐最优聚合策略</Text></span>}
-                  extra={<Text type="secondary">来源: 张鼎功攻击检测 + RL引擎 · 陈圣杰调度中枢</Text>}
+                  extra={<Text type="secondary">来源: 训练监控攻击检测 + RL引擎 · 调度中枢</Text>}
                 >
                   <Row gutter={[24, 16]}>
                     <Col span={6}>
@@ -505,7 +503,7 @@ const SecurityAssessment: React.FC = () => {
 
                     <Col span={6}>
                       <Card size="small" styles={{ body: { padding: '12px 16px' } }}>
-                        <Tooltip title="张鼎功训练监控自动检测 · MAX(各任务detected_malicious_ratio)">
+                        <Tooltip title="训练监控自动检测 · MAX(各任务detected_malicious_ratio)">
                           <Text type="secondary">系统检测 · 全局恶意节点比例</Text>
                           <div style={{ fontSize: 28, fontWeight: 700, color: '#ff4d4f' }}>
                             {systemAgg ? `${(systemAgg.max_malicious_ratio * 100).toFixed(0)}%` : '-'}
@@ -555,11 +553,11 @@ const SecurityAssessment: React.FC = () => {
             label: <span><DatabaseOutlined />{SECURITY_LAYER_LABELS.data} (By Dataset)</span>,
             children: (
               <>
-                <Card title="数据集关联风险评估" extra={<Text type="secondary">来源: 算力任务运营调度(陈舒婷) → 关联分析图 · 关联度≥0.7即存在联合泄露风险</Text>} style={{ marginBottom: 16 }}>
+                <Card title="数据集关联风险评估" extra={<Text type="secondary">来源: 算力任务运营调度 → 关联分析图 · 关联度≥0.7即存在联合泄露风险</Text>} style={{ marginBottom: 16 }}>
                   <Table dataSource={data.correlation_risks} columns={correlationRiskColumns} rowKey={(r) => `${r.source_id}-${r.target_id}`} pagination={false} size="small" />
                 </Card>
 
-                <Card title="业务方合规来源" extra={<Text type="secondary">来源: 算力任务运营调度(陈舒婷) → 数据接入时的业务方合规审批等级</Text>} style={{ marginBottom: 16 }}>
+                <Card title="业务方合规来源" extra={<Text type="secondary">来源: 算力任务运营调度 → 数据接入时的业务方合规审批等级</Text>} style={{ marginBottom: 16 }}>
                   <Table dataSource={data.compliance_sources} columns={complianceSourceColumns} rowKey="source_id" pagination={false} size="small" />
                 </Card>
 
@@ -576,7 +574,7 @@ const SecurityAssessment: React.FC = () => {
               <>
                 <Card
                   title={<span><SwapOutlined /> 通信性能优化</span>}
-                  extra={<Text type="secondary">来源: 资源池管控(任鹏杰) → 异构算力模型下的联邦性能优化</Text>}
+                  extra={<Text type="secondary">来源: 资源池管控 → 异构算力模型下的联邦性能优化</Text>}
                   style={{ marginBottom: 16 }}
                 >
                   <Row gutter={[16, 16]}>
@@ -606,7 +604,7 @@ const SecurityAssessment: React.FC = () => {
                   </Row>
                 </Card>
 
-                <Card title="通信开销时序对比" extra={<Text type="secondary">来源: 资源池管控(任鹏杰) → 梯度压缩 · 展示优化前后每轮通信量</Text>} style={{ marginBottom: 16 }}>
+                <Card title="通信开销时序对比" extra={<Text type="secondary">来源: 资源池管控 → 梯度压缩 · 展示优化前后每轮通信量</Text>} style={{ marginBottom: 16 }}>
                   <ReactECharts option={{
                     tooltip: { trigger: 'axis' },
                     legend: { data: ['原始基线(无优化)', '优化后(Top-K+Int8)'] },
@@ -620,24 +618,31 @@ const SecurityAssessment: React.FC = () => {
                 </Card>
 
                 <Card
-                  title={<span>📡 中心↔节点实时通信网络<Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>各节点丢包率实时监控 · 丢包≥1%即标记网络风险</Text></span>}
-                  extra={<Text type="secondary">来源: 资源池管控(任鹏杰) → ts_network_link_metric · 3个时间点采集</Text>}
+                  title={<span>📡 中心↔节点通信链路<Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>Master调度中枢 → 各边缘节点 · 时延 + 带宽 + 丢包</Text></span>}
+                  extra={<Text type="secondary">来源: 资源池管控 → ts_network_link_metric</Text>}
                   style={{ marginBottom: 16 }}
                 >
-                  <ReactECharts option={commNetworkOption} style={{ height: 300 }} />
-                  <Row gutter={[16, 8]} style={{ marginTop: 8, padding: '8px 16px', background: '#fafafa', borderRadius: 8 }}>
-                    <Col span={12}>
-                      <Text strong>网络安全综合评估:</Text>
-                      <Tag color={data.comm_network.reduce((s, p) => s + p.packet_loss_pct, 0) / data.comm_network.length > 1 ? 'red' : 'orange'}>
-                        丢包率均值 {(data.comm_network.reduce((s, p) => s + p.packet_loss_pct, 0) / data.comm_network.length).toFixed(2)}%
-                      </Tag>
+                  <Row gutter={[16, 16]}>
+                    <Col span={5}>
+                      <Statistic title="平均时延" value={Math.round(data.master_node_links.reduce((s, l) => s + l.latency_ms, 0) / data.master_node_links.length)} suffix="ms" />
+                      <Tag color="blue" style={{ marginTop: 4 }}>广州 5ms 最快</Tag>
                     </Col>
-                    <Col span={12}>
-                      <Text strong>异常链路:</Text>
-                      <Tag color="red">西安 {(data.comm_network.filter(p => p.node_id === 'edge-xian-01').reduce((s, p) => s + p.packet_loss_pct, 0) / 3).toFixed(1)}%</Tag>
-                      <Tag color="orange">成都 {(data.comm_network.filter(p => p.node_id === 'edge-chengdu-01').reduce((s, p) => s + p.packet_loss_pct, 0) / 3).toFixed(1)}%</Tag>
+                    <Col span={5}>
+                      <Statistic title="总带宽" value={data.master_node_links.reduce((s, l) => s + l.bandwidth_gbps, 0).toFixed(0)} suffix="Gbps" />
+                      <Tag color="green" style={{ marginTop: 4 }}>广州 10.0 最大</Tag>
+                    </Col>
+                    <Col span={5}>
+                      <Statistic title="丢包率均值" value={data.master_node_links.reduce((s, l) => s + l.packet_loss_pct, 0) / data.master_node_links.length} suffix="%" precision={2} />
+                      <Tag color="orange" style={{ marginTop: 4 }}>深圳 0.05% 最低</Tag>
+                    </Col>
+                    <Col span={9}>
+                      <Statistic title="正常链路" value={`${data.master_node_links.filter(l => l.status === 'normal').length}/${data.master_node_links.length}`} />
+                      <Text type="secondary" style={{ display: 'block', fontSize: 11, marginTop: 4 }}>
+                        西安-成都链路异常 需关注
+                      </Text>
                     </Col>
                   </Row>
+                  <ReactECharts option={masterNodeChartOption} style={{ height: 320, marginTop: 8 }} />
                 </Card>
 
                 <Card title="链路安全评估明细" extra={<Text type="secondary">数据来源: ts_network_link_metric → 丢包率 + 时延</Text>}>
@@ -649,6 +654,52 @@ const SecurityAssessment: React.FC = () => {
         ]}
       />
     </div>
+
+    {/* 漂浮智能球 */}
+    <div
+      onClick={() => setChatOpen(true)}
+      style={{
+        position: 'fixed',
+        bottom: 32,
+        right: 32,
+        width: 56,
+        height: 56,
+        borderRadius: '50%',
+        background: 'linear-gradient(135deg, #1677ff, #4096ff)',
+        boxShadow: '0 4px 20px rgba(22,119,255,0.45)',
+        cursor: 'pointer',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 1000,
+        transition: 'transform 0.3s, box-shadow 0.3s',
+      }}
+      onMouseEnter={(e) => { (e.currentTarget.style.transform = 'scale(1.1)'); (e.currentTarget.style.boxShadow = '0 6px 28px rgba(22,119,255,0.55)'); }}
+      onMouseLeave={(e) => { (e.currentTarget.style.transform = 'scale(1)'); (e.currentTarget.style.boxShadow = '0 4px 20px rgba(22,119,255,0.45)'); }}
+    >
+      <Badge dot status="processing" offset={[-6, 6]}>
+        <Avatar size={40} icon={<RobotOutlined style={{ fontSize: 22 }} />} style={{ backgroundColor: 'transparent', border: '2px solid rgba(255,255,255,0.6)' }} />
+      </Badge>
+    </div>
+
+    <Drawer
+      title="大模型安全分析问答助手"
+      placement="right"
+      width={420}
+      open={chatOpen}
+      onClose={() => setChatOpen(false)}
+      destroyOnClose={false}
+      rootClassName="security-chat-drawer"
+      styles={{ body: { padding: 0, height: 'calc(100% - 55px)' } }}
+    >
+      <style>{`.security-chat-drawer .ant-drawer-content-wrapper { height: 80vh !important; top: 10vh !important; border-radius: 12px 0 0 12px; overflow: hidden; }`}</style>
+      <ChatAssistant
+        title="安全分析助手"
+        placeholder="输入安全相关问题，如：当前全局安全态势如何？"
+        height={450}
+      />
+    </Drawer>
+  </>
   );
 };
 
