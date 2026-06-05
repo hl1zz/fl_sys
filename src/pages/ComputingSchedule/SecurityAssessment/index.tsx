@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Row, Col, Card, Table, Tag, Tabs, Typography, Progress, Radio, Timeline, Statistic, Tooltip, Descriptions, Drawer, Avatar, Badge } from 'antd';
+import { Row, Col, Card, Table, Tag, Tabs, Typography, Progress, Radio, Timeline, Statistic, Tooltip, Descriptions, Drawer, Avatar, Badge, Slider, Divider, Alert } from 'antd';
 import {
   DatabaseOutlined,
   ExperimentOutlined,
@@ -11,13 +11,18 @@ import {
   SwapOutlined,
   SafetyOutlined,
   RobotOutlined,
+  ThunderboltOutlined,
+  BugOutlined,
+  CheckCircleOutlined,
+  StopOutlined,
 } from '@ant-design/icons';
 import ReactECharts from 'echarts-for-react';
 import GlobalSecurityPosture from './GlobalSecurityPosture';
 import SECURITY_DATA from './data';
 import ChatAssistant from '@/components/Chat/ChatAssistant';
-import type { NodeSecurity, TaskSecurity, DatasetSecurity, NetworkLinkSecurity, ConvergencePoint, StorageClusterHealth, DatasetCorrelationRisk, ComplianceSource } from './types';
+import type { NodeSecurity, TaskSecurity, DatasetSecurity, NetworkLinkSecurity, ConvergencePoint, StorageClusterHealth, DatasetCorrelationRisk, ComplianceSource, SupercomputingNodeSecurity } from './types';
 import { SECURITY_LAYER_LABELS } from './types';
+import AttackDetectionPanel from './AttackDetectionPanel';
 
 const { Text } = Typography;
 
@@ -43,6 +48,56 @@ const linkStatusTag = (status: string) =>
   status === 'normal' ? <Tag color="green">正常</Tag>
   : status === 'busy' ? <Tag color="orange">繁忙</Tag>
   : <Tag color="red">降级</Tag>;
+
+/** 🆕 非IID数据偏斜热力图面板 */
+const NoniidHeatmapPanel: React.FC<{ data: import('./types').NonIIDDistribution }> = ({ data }) => {
+  const [alpha, setAlpha] = useState(data.default_alpha);
+  const alphaKey = String(alpha);
+  const current = data.heatmap_data_by_alpha[alphaKey] || data.heatmap_data_by_alpha[String(data.default_alpha)];
+  const riskColor = current.risk_level === 'high' ? '#ff4d4f' : current.risk_level === 'medium' ? '#faad14' : '#52c41a';
+  return (
+    <div>
+      <Row gutter={[16, 16]} align="middle" style={{ marginBottom: 12 }}>
+        <Col span={8}>
+          <Text>Dirichlet α 分布参数：</Text>
+          <Slider
+            min={0}
+            max={100}
+            value={data.alpha_options.indexOf(alpha) >= 0 ? data.alpha_options.indexOf(alpha) * 50 : 50}
+            onChange={(v: number) => setAlpha(data.alpha_options[Math.round(v / 50)])}
+            marks={{ 0: '0.1', 50: '0.5', 100: '1.0' }}
+            step={50}
+          />
+        </Col>
+        <Col span={8}>
+          <Tag color={riskColor} style={{ fontSize: 13 }}>{current.label} — {current.risk_level === 'high' ? '高风险' : current.risk_level === 'medium' ? '中风险' : '低风险'}</Tag>
+        </Col>
+        <Col span={8}>
+          <Text type="secondary" style={{ fontSize: 11 }}>{current.description}</Text>
+        </Col>
+      </Row>
+      <ReactECharts
+        option={{
+          tooltip: { formatter: (params: any) => `${data.client_names[params.data[1]]}<br/>Class ${params.data[0]}: ${params.data[2]}‰` },
+          grid: { top: 10, right: 30, bottom: 40, left: 100 },
+          xAxis: { type: 'category', data: Array.from({ length: data.class_count }, (_, i) => `C${i}`), axisLabel: { fontSize: 10 } },
+          yAxis: { type: 'category', data: data.client_names, axisLabel: { fontSize: 10 } },
+          visualMap: {
+            min: 0, max: Math.max(...current.data.map((r: number[]) => Math.max(...r)), 100),
+            calculable: true, orient: 'horizontal', left: 'center', bottom: 0,
+            inRange: { color: ['#f0f5ff', '#adc6ff', '#597ef7', '#2f54eb', '#10239e'] },
+          },
+          series: [{
+            type: 'heatmap',
+            data: current.data.flatMap((row: number[], ri: number) => row.map((val: number, ci: number) => [ci, ri, val])),
+            emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0, 0, 0, 0.5)' } },
+          }],
+        }}
+        style={{ height: 300 }}
+      />
+    </div>
+  );
+};
 
 const SecurityAssessment: React.FC = () => {
   const data = SECURITY_DATA;
@@ -195,6 +250,35 @@ const SecurityAssessment: React.FC = () => {
             children: (
               <>
                 <Card
+                  title={<span><ThunderboltOutlined /> 超算节点安全明细<Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>来源: rpj·资源池管控 → 超算节点总览 · 6个国家级超算中心</Text></span>}
+                  style={{ marginBottom: 16 }}
+                >
+                  <Row gutter={[12, 12]} style={{ marginBottom: 16 }}>
+                    <Col span={6}><Statistic title="总算力" value="2,168 PFLOPS" prefix={<ThunderboltOutlined />} valueStyle={{ color: '#1677ff', fontSize: 20 }} /></Col>
+                    <Col span={6}><Statistic title="GPU 总量" value={424} suffix="张" prefix={<DesktopOutlined />} valueStyle={{ color: '#52c41a', fontSize: 20 }} /></Col>
+                    <Col span={6}><Statistic title="平均能力评分" value={81.7} prefix={<RocketOutlined />} valueStyle={{ color: '#faad14', fontSize: 20 }} /></Col>
+                    <Col span={6}><Statistic title="平均可信度" value={86.5} prefix={<SafetyOutlined />} valueStyle={{ color: '#722ed1', fontSize: 20 }} /></Col>
+                  </Row>
+                  <Table
+                    dataSource={data.supercomputing_security}
+                    rowKey="node_id"
+                    pagination={false}
+                    size="small"
+                    columns={[
+                      { title: '节点名称', dataIndex: 'node_name', key: 'node_name', render: (v: string) => <Text strong>{v}</Text> },
+                      { title: '算力规模', dataIndex: 'compute_power', key: 'compute_power', render: (v: string) => <Tag color="blue">{v}</Tag> },
+                      { title: 'CPU 核', dataIndex: 'cpu_cores', key: 'cpu_cores' },
+                      { title: 'GPU 配置', key: 'gpu', render: (_: unknown, r: SupercomputingNodeSecurity) => <Text style={{ fontSize: 11 }}>{r.gpu_count}×{r.gpu_type}</Text> },
+                      { title: '网络', dataIndex: 'network_bw', key: 'network_bw' },
+                      { title: '能力评分', dataIndex: 'capability_score', key: 'capability_score', sorter: (a: SupercomputingNodeSecurity, b: SupercomputingNodeSecurity) => b.capability_score - a.capability_score, render: (v: number) => <Tag color={v >= 90 ? 'green' : v >= 70 ? 'orange' : 'red'}>{v}</Tag> },
+                      { title: '可信度', dataIndex: 'trust_score', key: 'trust_score', render: trustTag },
+                      { title: '健康', dataIndex: 'health_score', key: 'health_score', render: (v: number) => <Progress percent={v} size="small" strokeColor={securityColor(v)} /> },
+                      { title: '告警', dataIndex: 'warning_level', key: 'warning_level', render: (l: string) => l === 'critical' ? <Tag color="red">严重</Tag> : l === 'warning' ? <Tag color="orange">告警</Tag> : <Tag color="green">正常</Tag> },
+                    ]}
+                  />
+                </Card>
+
+                <Card
                   title={<span><AlertOutlined style={{ color: summary.critical_count > 0 ? '#cf1322' : '#d46b08' }} /> 资源告警汇总</span>}
                   extra={<Text type="secondary">来源: 算力任务运营调度 → fact_alert_record · 告警阈值 CPU/内存/GPU ≥ 60 warning, ≥ 80 critical</Text>}
                   style={{ marginBottom: 16 }}
@@ -339,6 +423,49 @@ const SecurityAssessment: React.FC = () => {
             label: <span><ExperimentOutlined />{SECURITY_LAYER_LABELS.algorithm} (By Task)</span>,
             children: (
               <>
+                <AttackDetectionPanel data={data.rational_trust} backdoor={data.backdoor_attack} />
+
+                {/* 🆕 联邦训练 Loss/Accuracy 曲线（来源：zdg·EdgeControl） */}
+                <Card
+                  title={<span><ExperimentOutlined /> 联邦训练监控曲线<Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>来源: zdg·EdgeControl → task-fedtrain-99943 · 50轮训练</Text></span>}
+                  extra={<Text type="secondary">攻击检测标记: R12 异常 → R15 检测攻击 → R18 切换 Bulyan</Text>}
+                  style={{ marginBottom: 16 }}
+                >
+                  <ReactECharts
+                    option={{
+                      tooltip: { trigger: 'axis' },
+                      legend: { data: ['Global Acc', 'Global Loss'], bottom: 0 },
+                      grid: { top: 20, right: 60, bottom: 50, left: 50 },
+                      xAxis: { type: 'category', data: Array.from({ length: 50 }, (_, i) => `${i + 1}`), name: '训练轮次' },
+                      yAxis: [
+                        { type: 'value', name: 'Accuracy', min: 0, max: 1, position: 'left', axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` } },
+                        { type: 'value', name: 'Loss', min: 0, max: 3, position: 'right' },
+                      ],
+                      series: [
+                        {
+                          name: 'Global Acc', type: 'line', smooth: true, yAxisIndex: 0,
+                          data: Array.from({ length: 50 }, (_, i) => parseFloat((0.35 + 0.55 * (1 - Math.exp(-0.08 * (i + 1)))).toFixed(3))),
+                          lineStyle: { width: 2.5, color: '#1677ff' }, itemStyle: { color: '#1677ff' },
+                          markLine: {
+                            silent: true, symbol: 'none',
+                            data: [
+                              { xAxis: 12, label: { formatter: 'R12 ⚠️异常', fontSize: 10 }, lineStyle: { type: 'dashed', color: '#faad14' } },
+                              { xAxis: 15, label: { formatter: 'R15 🔴攻击', fontSize: 10 }, lineStyle: { type: 'dashed', color: '#ff4d4f' } },
+                              { xAxis: 18, label: { formatter: 'R18 🛡️切换Bulyan', fontSize: 10 }, lineStyle: { type: 'dashed', color: '#52c41a' } },
+                            ],
+                          },
+                        },
+                        {
+                          name: 'Global Loss', type: 'line', smooth: true, yAxisIndex: 1,
+                          data: Array.from({ length: 50 }, (_, i) => parseFloat((2.5 * Math.exp(-0.065 * (i + 1)) + 0.15).toFixed(3))),
+                          lineStyle: { width: 2, color: '#ff4d4f', type: 'dashed' }, itemStyle: { color: '#ff4d4f' },
+                        },
+                      ],
+                    }}
+                    style={{ height: 280 }}
+                  />
+                </Card>
+
                 <Card
                   title={<span>per-task · 运行中任务安全评估<Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>每个任务独立配置 (模型, 算法, 加密, ε, α) + 各自训练指标</Text></span>}
                   extra={<Text type="secondary">来源: 训练监控 训练监控(训练指标) + 任务运营调度 任务录入(ε/α配置)</Text>}
@@ -553,6 +680,15 @@ const SecurityAssessment: React.FC = () => {
             label: <span><DatabaseOutlined />{SECURITY_LAYER_LABELS.data} (By Dataset)</span>,
             children: (
               <>
+                {/* 🆕 非IID数据偏斜安全评估（来源：zdg·EdgeControl） */}
+                <Card
+                  title={<span><DatabaseOutlined /> 非IID数据偏斜安全评估<Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>来源: zdg·EdgeControl → 数据分布热力图</Text></span>}
+                  extra={<Text type="secondary">Dirichlet α 分布参数 · 越低越偏斜 → 安全风险越大</Text>}
+                  style={{ marginBottom: 16 }}
+                >
+                  <NoniidHeatmapPanel data={data.noniid_distribution} />
+                </Card>
+
                 <Card title="数据集关联风险评估" extra={<Text type="secondary">来源: 算力任务运营调度 → 关联分析图 · 关联度≥0.7即存在联合泄露风险</Text>} style={{ marginBottom: 16 }}>
                   <Table dataSource={data.correlation_risks} columns={correlationRiskColumns} rowKey={(r) => `${r.source_id}-${r.target_id}`} pagination={false} size="small" />
                 </Card>
@@ -615,6 +751,34 @@ const SecurityAssessment: React.FC = () => {
                       { name: '优化后(Top-K+Int8)', type: 'line', data: data.comm_timeline.map(p => p.optimized_gb), areaStyle: { opacity: 0.15, color: '#52c41a' }, lineStyle: { color: '#52c41a' }, itemStyle: { color: '#52c41a' } },
                     ],
                   }} style={{ height: 280 }} />
+                </Card>
+
+                {/* 🆕 精度 vs 通信节省（来源：rpj·资源池管控） */}
+                <Card
+                  title={<span><RocketOutlined /> 精度 vs 通信节省策略评估<Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>来源: rpj·资源池管控 → 对比4种优化策略</Text></span>}
+                  style={{ marginBottom: 16 }}
+                >
+                  <ReactECharts option={{
+                    tooltip: { formatter: (params: any) => `${params.data[2]}<br/>精度: ${params.data[1]}%<br/>通信节省: ${params.data[0]}%` },
+                    grid: { top: 20, right: 20, bottom: 30, left: 60 },
+                    xAxis: { type: 'value', name: '通信节省%', min: 0, max: 100 },
+                    yAxis: { type: 'value', name: '精度%', min: 75, max: 95 },
+                    series: [{
+                      type: 'scatter', symbolSize: (val: number[]) => val[3] ? 22 : 15,
+                      data: data.accuracy_vs_comm.map(d => [d.communication_saving_pct, d.accuracy, d.label, d.is_best]),
+                      itemStyle: { color: (ps: any) => ['#1677ff', '#52c41a', '#faad14', '#722ed1'][ps.dataIndex] || '#1677ff' },
+                      label: { show: true, formatter: (ps: any) => ps.data[2], position: 'right', fontSize: 11 },
+                    }],
+                  }} style={{ height: 280 }} />
+                  <Row gutter={[16, 8]} style={{ marginTop: 8 }}>
+                    {data.accuracy_vs_comm.map(d => (
+                      <Col span={6} key={d.label}>
+                        <Tag color={d.is_best ? '#722ed1' : 'default'} style={{ fontSize: 11 }}>
+                          {d.label} {d.is_best ? '★' : ''}: 精度{d.accuracy}% / 节省{d.communication_saving_pct}%
+                        </Tag>
+                      </Col>
+                    ))}
+                  </Row>
                 </Card>
 
                 <Card

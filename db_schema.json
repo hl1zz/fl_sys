@@ -1,0 +1,5206 @@
+[
+    {
+        "table_name": "cfg_alert_threshold",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "integer",
+                "is_nullable": "NO",
+                "column_default": "nextval('cfg_alert_threshold_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "metric_code",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "metric_name",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "unit",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'%'::character varying",
+                "character_maximum_length": 10,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "warning_threshold",
+                "data_type": "double precision",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "critical_threshold",
+                "data_type": "double precision",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "is_enabled",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": "true",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "description",
+                "data_type": "text",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "created_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "updated_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_alert",
+        "columns": [
+            {
+                "column_name": "alert_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('dim_alert_alert_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "task_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "round_number",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "node_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "alert_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 32,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "severity",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 16,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "title",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 200,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "description",
+                "data_type": "text",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "suggestion",
+                "data_type": "text",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "status",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'active'::character varying",
+                "character_maximum_length": 16,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 32,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "created_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_client",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('dim_client_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "client_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "client_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "edge_node_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "status",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'online'::character varying",
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "joined_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "created_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_compute_node",
+        "columns": [
+            {
+                "column_name": "node_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "node_name",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 128,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "hostname",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 128,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "region_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "layer",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "node_code",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "ip_address",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 45,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "management_ip",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 45,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "agent_port",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "location",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 200,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "role_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "provider_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "compute_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "architecture",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "os_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "cpu_cores",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "memory_total_gb",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "disk_total_gb",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_count",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": "0",
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "network_bandwidth_mbps",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "bandwidth_total_gbps",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "rack_code",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "az_code",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "status",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": "'online'::character varying",
+                "character_maximum_length": 32,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "warning_level",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'normal'::character varying",
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "avg_response_time",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "task_success_rate",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "total_tasks_completed",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": "0",
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "health_score",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "running_tasks",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": "0",
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "source_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'synthetic_realistic'::character varying",
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "join_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "retire_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "last_heartbeat",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "created_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "updated_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_compute_node_copy",
+        "columns": [
+            {
+                "column_name": "node_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "node_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 128,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "hostname",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 128,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "region_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "layer",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "node_code",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "ip_address",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 45,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "management_ip",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 45,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "agent_port",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "location",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 200,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "role_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "provider_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "compute_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "architecture",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "os_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "cpu_cores",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "memory_total_gb",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "disk_total_gb",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_count",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "network_bandwidth_mbps",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "bandwidth_total_gbps",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "rack_code",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "az_code",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "status",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 32,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "warning_level",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "avg_response_time",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "task_success_rate",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "total_tasks_completed",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "health_score",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "running_tasks",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "source_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "join_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "retire_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "last_heartbeat",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "created_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "updated_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_data_source",
+        "columns": [
+            {
+                "column_name": "source_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source_name",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "owner_system",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "description",
+                "data_type": "text",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_node_gpu_device",
+        "columns": [
+            {
+                "column_name": "gpu_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('dim_node_gpu_device_gpu_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "node_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_index",
+                "data_type": "integer",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "gpu_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_model",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_memory_total_gb",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_compute_capability",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "is_active",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": "true",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_region",
+        "columns": [
+            {
+                "column_name": "region_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "region_name",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "region_level",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "parent_region_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "display_order",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": "0",
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "longitude",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "latitude",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "is_active",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": "true",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "created_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "updated_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_resource_pool",
+        "columns": [
+            {
+                "column_name": "pool_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "pool_name",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "pool_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "region_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "provider_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "scheduler_policy",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "description",
+                "data_type": "text",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_schedule_strategy",
+        "columns": [
+            {
+                "column_name": "strategy_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "strategy_name",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "strategy_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "version",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "description",
+                "data_type": "text",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_supercomputing_center",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "integer",
+                "is_nullable": "NO",
+                "column_default": "nextval('dim_supercomputing_center_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "name",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "region_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "longitude",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "latitude",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "compute_power",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "cpu_cores",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "gpu_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_count",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "network_bw",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "capability_score",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "center_level",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "province",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "is_active",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": "true",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "created_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "updated_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_topology_edge",
+        "columns": [
+            {
+                "column_name": "edge_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('dim_topology_edge_edge_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "source_vertex_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "target_vertex_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "edge_role",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "is_directed",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": "false",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "capacity_bandwidth_mbps",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "capacity_qps",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "priority",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": "0",
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "is_active",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": "true",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_topology_edge_copy",
+        "columns": [
+            {
+                "column_name": "edge_id",
+                "data_type": "bigint",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "source_vertex_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "target_vertex_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "edge_role",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "is_directed",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "capacity_bandwidth_mbps",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "capacity_qps",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "priority",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "is_active",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_topology_layout",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('dim_topology_layout_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "view_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "vertex_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "x",
+                "data_type": "double precision",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "y",
+                "data_type": "double precision",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "size_hint",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "layout_version",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_topology_vertex",
+        "columns": [
+            {
+                "column_name": "vertex_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "vertex_type",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "vertex_role",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "vertex_name",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "subtitle",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "region_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "compute_node_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "supercomputing_id",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "service_code",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "status",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'online'::character varying",
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "is_physical",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": "true",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "is_schedulable",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": "false",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "created_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "updated_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_topology_vertex_copy",
+        "columns": [
+            {
+                "column_name": "vertex_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "vertex_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "vertex_role",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "vertex_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "subtitle",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "region_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "compute_node_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "supercomputing_id",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "service_code",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "status",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "is_physical",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "is_schedulable",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "created_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "updated_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_topology_view",
+        "columns": [
+            {
+                "column_name": "view_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "view_name",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "view_kind",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "region_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "node_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "is_default",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": "false",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "is_active",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": "true",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_topology_view_vertex",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('dim_topology_view_vertex_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "view_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "vertex_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "display_order",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": "0",
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "is_visible",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": "true",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "dim_user",
+        "columns": [
+            {
+                "column_name": "user_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "username",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "email",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 200,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "group_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "role",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'user'::character varying",
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "created_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "updated_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_alert_record",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('fact_alert_record_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "node_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "node_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "metric_code",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "metric_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "current_value",
+                "data_type": "double precision",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "threshold_value",
+                "data_type": "double precision",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "alert_level",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 10,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "alert_message",
+                "data_type": "text",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "status",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'active'::character varying",
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "triggered_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "acknowledged_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "resolved_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "acknowledged_by",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'auto_detected'::character varying",
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_federated_task",
+        "columns": [
+            {
+                "column_name": "task_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "aggregation_algorithm",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "encryption_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "rounds_total",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "rounds_current",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": "0",
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "min_participants",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "model_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "model_version",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "global_accuracy",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "global_loss",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "parameters_count",
+                "data_type": "bigint",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "created_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "updated_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_forecast_run",
+        "columns": [
+            {
+                "column_name": "forecast_run_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('fact_forecast_run_forecast_run_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "forecast_type",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "metric_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "target_level",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "target_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "horizon_minutes",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "granularity_seconds",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "model_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "model_version",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "run_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "status",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'success'::character varying",
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'synthetic_realistic'::character varying",
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_ingest_batch",
+        "columns": [
+            {
+                "column_name": "batch_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('fact_ingest_batch_batch_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "source_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "batch_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "start_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "end_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "record_count",
+                "data_type": "bigint",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "status",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "remark",
+                "data_type": "text",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_reroute_event",
+        "columns": [
+            {
+                "column_name": "reroute_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('fact_reroute_event_reroute_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "task_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source_node_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "target_node_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "trigger_type",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "trigger_score",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "event_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "status",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'planned'::character varying",
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "description",
+                "data_type": "text",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_schedule_log",
+        "columns": [
+            {
+                "column_name": "log_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('fact_schedule_log_log_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "task_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "vertex_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "phase",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "log_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "NO",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "message",
+                "data_type": "text",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "severity",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'info'::character varying",
+                "character_maximum_length": 10,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "extra_json",
+                "data_type": "jsonb",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'synthetic_realistic'::character varying",
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_security_overview_snapshot",
+        "columns": [
+            {
+                "column_name": "snapshot_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('fact_security_overview_snapshot_snapshot_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "view_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "snapshot_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "grade",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 10,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "data_score",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "algorithm_score",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "network_score",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "system_score",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "ds_confidence",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "pc1_ratio",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "pc1_driver",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "pc2_ratio",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "pc2_driver",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "explanation",
+                "data_type": "text",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_simulation_scenario",
+        "columns": [
+            {
+                "column_name": "scenario_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "scenario_name",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 100,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "scenario_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "description",
+                "data_type": "text",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "seed_value",
+                "data_type": "bigint",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "config_json",
+                "data_type": "jsonb",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "is_active",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": "true",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_strategy_eval_metric",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('fact_strategy_eval_metric_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "eval_run_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "metric_name",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "metric_value",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "metric_unit",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_strategy_eval_run",
+        "columns": [
+            {
+                "column_name": "eval_run_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('fact_strategy_eval_run_eval_run_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "strategy_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "eval_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "eval_scope",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "task_batch_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "note",
+                "data_type": "text",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_task",
+        "columns": [
+            {
+                "column_name": "task_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 128,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "task_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 32,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "business_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "status",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": "'pending'::character varying",
+                "character_maximum_length": 32,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "priority",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'medium'::character varying",
+                "character_maximum_length": 32,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "progress",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": "0",
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "user_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "group_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "assigned_node_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "qos",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 16,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "sla_level",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "fit_score",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "wait_time",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "duration",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "source_region_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source_system",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "tenant_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "description",
+                "data_type": "text",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "logs",
+                "data_type": "text",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "submit_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "start_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "end_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'synthetic_realistic'::character varying",
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "created_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "updated_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "task_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 128,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "priority_level",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": "3",
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            }
+        ]
+    },
+    {
+        "table_name": "fact_task_assignment",
+        "columns": [
+            {
+                "column_name": "assignment_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('fact_task_assignment_assignment_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "task_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "target_node_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "pool_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "match_score",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "estimated_latency_ms",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "cpu_allocated",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "memory_allocated",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_allocated",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_pct_allocated",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "bandwidth_allocated",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "storage_allocated",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "assignment_status",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'proposed'::character varying",
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "assigned_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "released_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "allocated_cpu_cores",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "allocated_memory_gb",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "allocated_gpu_count",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "allocated_gpu_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "allocated_bandwidth_gbps",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "allocated_disk_gb",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_task_candidate_score",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('fact_task_candidate_score_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "task_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "candidate_node_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "score_total",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "score_resource_fit",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "score_latency",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "score_bandwidth",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "score_balance",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "score_risk",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "score_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "rank_no",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            }
+        ]
+    },
+    {
+        "table_name": "fact_task_execution",
+        "columns": [
+            {
+                "column_name": "execution_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('fact_task_execution_execution_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "task_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "node_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "execution_status",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "progress_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": "0",
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "runtime_cpu_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "runtime_memory_gb",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "runtime_gpu_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "queue_depth",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "throughput_tpm",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "record_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_task_participant",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('fact_task_participant_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "task_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "client_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "samples_count",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "compute_score",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "contribution_score",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "reward",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "join_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "leave_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "status",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'active'::character varying",
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_task_requirement",
+        "columns": [
+            {
+                "column_name": "task_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "cpu_requested",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "memory_requested",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_requested",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_type_requested",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_memory_requested",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "storage_requested",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "bandwidth_requested",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "estimated_duration_sec",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "estimated_latency_ms",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "affinity_region_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "anti_affinity_node_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "required_cpu_cores",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "required_memory_gb",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "required_gpu_count",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "required_gpu_memory_gb",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "required_bandwidth_gbps",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "required_disk_gb",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_topology_event",
+        "columns": [
+            {
+                "column_name": "event_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('fact_topology_event_event_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "view_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "event_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "event_type",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "title",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 200,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "description",
+                "data_type": "text",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "severity_color",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source_vertex_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "target_vertex_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_topology_runtime_state",
+        "columns": [
+            {
+                "column_name": "state_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('fact_topology_runtime_state_state_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "vertex_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "snapshot_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "status",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "current_load_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "predicted_load_pct_10m",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "badge_text",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "highlight_level",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'normal'::character varying",
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "task_target_flag",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": "false",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'synthetic_realistic'::character varying",
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_traffic_flow_snapshot",
+        "columns": [
+            {
+                "column_name": "snapshot_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('fact_traffic_flow_snapshot_snapshot_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "snapshot_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source_vertex_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "target_vertex_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "flow_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "flow_value",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "protocol_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "task_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "edge_kind",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "fact_training_round",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('fact_training_round_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "task_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "round_number",
+                "data_type": "integer",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "node_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "local_accuracy",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "local_loss",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gradient_size",
+                "data_type": "bigint",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "upload_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "aggregate_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "status",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "created_at",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "rel_edge_client",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('rel_edge_client_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "edge_node_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "client_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "effective_from",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "is_primary",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": "true",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "rel_pool_node",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('rel_pool_node_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "pool_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "node_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "effective_from",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": "now()",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "effective_to",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "is_primary",
+                "data_type": "boolean",
+                "is_nullable": "YES",
+                "column_default": "false",
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "ts_disk_metric",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('ts_disk_metric_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "metric_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "node_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "mount_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "usage_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "used_gb",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "total_gb",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'synthetic_realistic'::character varying",
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "ts_forecast_point",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('ts_forecast_point_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "forecast_run_id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "point_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "actual_value",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "predicted_value",
+                "data_type": "double precision",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "lower_bound",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "upper_bound",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "point_role",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 10,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "ts_gpu_metric",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('ts_gpu_metric_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "metric_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "node_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_index",
+                "data_type": "integer",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "gpu_usage_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_memory_used_gb",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_power_watt",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_temperature_c",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'synthetic_realistic'::character varying",
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "ts_network_link_metric",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('ts_network_link_metric_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "metric_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source_vertex_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "target_vertex_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "bandwidth_usage_gbps",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "latency_ms",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "packet_loss_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "flow_count",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "status",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'normal'::character varying",
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "ts_node_forecast_snapshot",
+        "columns": [
+            {
+                "column_name": "snapshot_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "node_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "predicted_cpu_pct_10m",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "predicted_memory_pct_10m",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "predicted_bandwidth_gbps_10m",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "confidence_score",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "risk_level",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'low'::character varying",
+                "character_maximum_length": 10,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "ts_node_metric",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('ts_node_metric_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "metric_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "node_id",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 64,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "node_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 20,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "cpu_usage_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "memory_usage_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "memory_used_gb",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "disk_usage_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_usage_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "gpu_memory_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "network_rx_kbps",
+                "data_type": "bigint",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "network_tx_kbps",
+                "data_type": "bigint",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "network_in_mbps",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "network_out_mbps",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "bandwidth_usage_gbps",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "latency_ms",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "jitter_ms",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "packet_loss_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "temperature_c",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "health_score",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "running_tasks",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "source_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'synthetic_realistic'::character varying",
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "ts_resource_trend_5m",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('ts_resource_trend_5m_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "metric_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "avg_cpu_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "avg_memory_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "avg_gpu_pct",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "node_count",
+                "data_type": "integer",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 32,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "source_type",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": "'synthetic_realistic'::character varying",
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    },
+    {
+        "table_name": "ts_traffic_flow_point",
+        "columns": [
+            {
+                "column_name": "id",
+                "data_type": "bigint",
+                "is_nullable": "NO",
+                "column_default": "nextval('ts_traffic_flow_point_id_seq'::regclass)",
+                "character_maximum_length": null,
+                "numeric_precision": 64,
+                "numeric_scale": 0
+            },
+            {
+                "column_name": "point_time",
+                "data_type": "timestamp with time zone",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "series_name",
+                "data_type": "character varying",
+                "is_nullable": "NO",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "source_region_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "target_region_id",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 50,
+                "numeric_precision": null,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "value",
+                "data_type": "double precision",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": null,
+                "numeric_precision": 53,
+                "numeric_scale": null
+            },
+            {
+                "column_name": "metric_name",
+                "data_type": "character varying",
+                "is_nullable": "YES",
+                "column_default": null,
+                "character_maximum_length": 30,
+                "numeric_precision": null,
+                "numeric_scale": null
+            }
+        ]
+    }
+]

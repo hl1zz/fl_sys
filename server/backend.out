@@ -1,2 +1,1 @@
-nohup: 忽略输入并把输出追加到 'nohup.out'
-(!) Could not auto-determine entry point from rollupOptions or html files and there are no explicit optimizeDeps.include patterns. Skipping dependency pre-bundling.
+nohup: 忽略输入

@@ -1,0 +1,271 @@
+{
+  "page_title": "算力资源池管控",
+  "page_route": "/federated/user-control",
+  "role_tag": "@中移动算网运营管理 · 资源池运维管理员",
+  "sections": [
+    {
+      "id": "topology",
+      "name": "算力网络拓扑",
+      "collapsible": true,
+      "default_collapsed": true,
+      "type": "topology_graph",
+      "source": "AntV G6",
+      "description": "展示所有计算节点和网络边的拓扑关系图"
+    },
+    {
+      "id": "supercomputing",
+      "name": "超算节点总览",
+      "collapsible": true,
+      "default_collapsed": true,
+      "type": "table_with_summary",
+      "summary_cards": [
+        {
+          "label": "超算节点数",
+          "key": "totalNodes",
+          "type": "number",
+          "icon": "CloudServerOutlined",
+          "color_scheme": "blue"
+        },
+        {
+          "label": "总算力规模",
+          "key": "totalComputePower",
+          "type": "string",
+          "icon": "ThunderboltOutlined",
+          "color_scheme": "green"
+        },
+        {
+          "label": "GPU 总量",
+          "key": "totalGpu",
+          "type": "number_suffix_张",
+          "icon": "DesktopOutlined",
+          "color_scheme": "orange"
+        },
+        {
+          "label": "平均能力评分",
+          "key": "averageCapability",
+          "type": "number",
+          "icon": "HddOutlined",
+          "color_scheme": "purple"
+        }
+      ],
+      "table_name": "超算节点列表",
+      "columns": [
+        {"key": "name", "label": "节点名称", "type": "text_bold"},
+        {"key": "computePower", "label": "算力规模", "type": "tag_blue"},
+        {"key": "hardware", "label": "硬件配置", "type": "composite", "sub_fields": ["cpuCores", "gpuCount", "gpuType"]},
+        {"key": "networkBw", "label": "网络带宽", "type": "text"},
+        {"key": "capabilityScore", "label": "能力评分", "type": "score_color", "thresholds": {"高": 80, "中": 60}},
+        {"key": "trustScore", "label": "可信度", "type": "trust_tag", "thresholds": {"可信": 90, "观察": 70, "异常": 0}}
+      ],
+      "pagination": {"pageSize": 10, "pageSizeOptions": ["10", "20", "50"]}
+    },
+    {
+      "id": "edge",
+      "name": "边缘节点总览",
+      "collapsible": true,
+      "default_collapsed": true,
+      "type": "table_with_summary",
+      "summary_cards": [
+        {
+          "label": "总节点数",
+          "key": "total",
+          "type": "number",
+          "icon": "ClusterOutlined",
+          "color_scheme": "blue"
+        },
+        {
+          "label": "在线节点",
+          "key": "online",
+          "type": "fraction_of_total",
+          "icon": "DesktopOutlined",
+          "color_scheme": "green"
+        },
+        {
+          "label": "离线/维护",
+          "key": "offline_maintenance_sum",
+          "type": "number",
+          "icon": "HddOutlined",
+          "color_scheme": "orange"
+        },
+        {
+          "label": "平均健康分",
+          "key": "avg_health",
+          "type": "score_x/100",
+          "icon": "CloudServerOutlined",
+          "color_scheme": "purple"
+        }
+      ],
+      "table_name": "边缘节点列表",
+      "columns": [
+        {"key": "hostname", "label": "节点", "type": "hostname_with_ip"},
+        {"key": "location", "label": "位置", "type": "text"},
+        {"key": "status", "label": "状态", "type": "badge_status", "options": {"online": "在线", "offline": "离线", "maintenance": "维护中"}},
+        {"key": "compute_type", "label": "算力", "type": "tag_color"},
+        {"key": "specs", "label": "配置", "type": "composite", "sub_fields": ["cpu_cores", "memory_gb", "gpu_count", "gpu_model"]},
+        {"key": "trustScore", "label": "可信度", "type": "trust_tag", "thresholds": {"可信": 90, "观察": 70, "异常": 0}}
+      ],
+      "pagination": {"pageSize": 10, "pageSizeOptions": ["10", "20"]}
+    },
+    {
+      "id": "storage",
+      "name": "数据存储集群",
+      "collapsible": true,
+      "default_collapsed": true,
+      "type": "table_with_summary",
+      "extra_tag": "12 节点 · 全息索引",
+      "summary_cards": [
+        {"label": "存储节点数", "value": 12, "icon": "DatabaseOutlined", "color_scheme": "blue"},
+        {"label": "总容量", "value": "240 TB", "icon": "HddOutlined", "color_scheme": "green"},
+        {"label": "已用容量", "value_expression": "STORAGE_USED_TB TB (STORAGE_USED_PERCENT%)", "icon": "DatabaseOutlined", "color_scheme": "orange"},
+        {"label": "全息索引服务", "value": "在线 · 队列 3/20", "icon": "ApiOutlined", "color_scheme": "purple"}
+      ],
+      "table_name": "存储节点详情",
+      "columns": [
+        {"key": "name", "label": "节点名称", "type": "text"},
+        {"key": "capacity", "label": "容量(TB)", "type": "number"},
+        {"key": "usedPercent", "label": "已用%", "type": "percent_color", "thresholds": {"danger": 80, "warning": 60}},
+        {"key": "ioPerformance", "label": "IO性能", "type": "text"},
+        {"key": "status", "label": "状态", "type": "badge_status", "options": {"online": "在线", "warning": "告警", "offline": "离线"}}
+      ],
+      "data": [
+        {"name": "storage-shenzhen-01", "capacity": 20, "usedPercent": 82, "ioPerformance": "4.2GB/s", "status": "online"},
+        {"name": "storage-shanghai-01", "capacity": 20, "usedPercent": 68, "ioPerformance": "3.8GB/s", "status": "online"},
+        {"name": "storage-beijing-01", "capacity": 20, "usedPercent": 74, "ioPerformance": "4.0GB/s", "status": "online"},
+        {"name": "storage-chengdu-01", "capacity": 20, "usedPercent": 56, "ioPerformance": "3.5GB/s", "status": "online"},
+        {"name": "storage-guangzhou-01", "capacity": 20, "usedPercent": 71, "ioPerformance": "3.9GB/s", "status": "online"},
+        {"name": "storage-wuhan-01", "capacity": 20, "usedPercent": 63, "ioPerformance": "3.6GB/s", "status": "online"},
+        {"name": "storage-xian-01", "capacity": 20, "usedPercent": 49, "ioPerformance": "3.3GB/s", "status": "online"},
+        {"name": "storage-nanjing-01", "capacity": 20, "usedPercent": 77, "ioPerformance": "4.1GB/s", "status": "online"},
+        {"name": "storage-hangzhou-01", "capacity": 20, "usedPercent": 85, "ioPerformance": "4.4GB/s", "status": "warning"},
+        {"name": "storage-chongqing-01", "capacity": 20, "usedPercent": 58, "ioPerformance": "3.4GB/s", "status": "online"},
+        {"name": "storage-tianjin-01", "capacity": 20, "usedPercent": 72, "ioPerformance": "3.7GB/s", "status": "online"},
+        {"name": "storage-zhengzhou-01", "capacity": 20, "usedPercent": 61, "ioPerformance": "3.2GB/s", "status": "online"}
+      ]
+    },
+    {
+      "id": "computing_monitor",
+      "name": "算力节点监控",
+      "collapsible": true,
+      "default_collapsed": true,
+      "type": "monitoring_panel",
+      "refresh_interval": "5s",
+      "view_modes": [
+        {"key": "supercomputing", "label": "超算中心总览"},
+        {"key": "edge", "label": "边缘节点总览"},
+        {"key": "single", "label": "单节点监控"}
+      ],
+      "gauge_metrics": [
+        {"title": "CPU使用率", "key": "total_cpu", "icon": "DesktopOutlined", "color": "#1677ff"},
+        {"title": "内存使用率", "key": "total_memory", "icon": "HddOutlined", "color": "#52c41a"},
+        {"title": "磁盘使用率", "key": "total_disk", "icon": "CloudServerOutlined", "color": "#faad14"},
+        {"title": "GPU使用率", "key": "total_gpu", "icon": "DesktopOutlined", "color": "#eb2f96"}
+      ],
+      "history_chart": {
+        "title": "历史资源使用变化",
+        "type": "line_chart",
+        "series": [
+          {"name": "CPU", "color": "#1677ff", "area": true},
+          {"name": "内存", "color": "#52c41a", "area": true},
+          {"name": "磁盘", "color": "#faad14", "area": true},
+          {"name": "GPU", "color": "#eb2f96", "area": true}
+        ],
+        "data_points": 12
+      }
+    },
+    {
+      "id": "communication_optimization",
+      "name": "通信性能优化",
+      "collapsible": true,
+      "default_collapsed": true,
+      "type": "analysis_panel",
+      "extra_tag": "Top-K 稀疏化 + Int8 量化",
+      "current_strategy": {
+        "name": "Top-K 稀疏化(K=10%) + Int8 量化",
+        "monthly_communication": "1.2 TB",
+        "baseline": "8.4 TB",
+        "savings_percent": 85.7
+      },
+      "charts": [
+        {
+          "title": "通信开销时序 (GB/轮)",
+          "type": "line_chart",
+          "rounds": ["R10", "R20", "R30", "R40", "R50", "R60", "R70", "R80", "R90", "R100"],
+          "series": [
+            {"name": "原始基线", "data": [8.0, 7.8, 8.1, 7.9, 8.2, 8.0, 7.7, 8.3, 8.1, 8.0], "color": "#ff4d4f"},
+            {"name": "优化后", "data": [8.0, 5.2, 3.8, 2.9, 2.3, 1.9, 1.6, 1.4, 1.3, 1.2], "color": "#52c41a", "area": true}
+          ]
+        },
+        {
+          "title": "精度 vs 通信节省",
+          "type": "scatter_chart",
+          "strategies": [
+            {"name": "FedAvg(无优化)", "accuracy": 88, "savings": 0, "color": "#1677ff"},
+            {"name": "Int8 量化", "accuracy": 87, "savings": 62, "color": "#52c41a"},
+            {"name": "Top-K 稀疏", "accuracy": 85, "savings": 78, "color": "#faad14"},
+            {"name": "Top-K + Int8", "accuracy": 82, "savings": 92, "color": "#722ed1"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "task_monitor",
+      "name": "任务监控",
+      "collapsible": true,
+      "default_collapsed": true,
+      "type": "task_table",
+      "refresh_interval": "10s",
+      "filter_options": [
+        {"value": "all", "label": "全部任务"},
+        {"value": "training", "label": "AI训练"},
+        {"value": "inference", "label": "推理服务"},
+        {"value": "aggregation", "label": "数据聚合"}
+      ],
+      "columns": [
+        {"key": "task_id", "label": "任务ID", "type": "id_suffix_8"},
+        {"key": "type", "label": "类型", "type": "tag_map", "mapping": {"training": "AI训练", "inference": "推理", "aggregation": "聚合"}},
+        {"key": "priority", "label": "优先级", "type": "badge_map", "mapping": {"high": "高", "normal": "中", "low": "低"}},
+        {"key": "status", "label": "状态", "type": "badge_map", "mapping": {"running": "运行中", "completed": "已完成", "waiting": "等待中", "pending": "等待中", "failed": "失败", "paused": "已暂停", "terminated": "已终止"}},
+        {"key": "resources", "label": "资源需求/分配", "type": "composite", "fields": ["requested_cpu", "requested_gpu", "requested_mem", "allocated_cpu", "allocated_gpu", "allocated_mem"]},
+        {"key": "progress", "label": "进度", "type": "progress_bar_with_duration"},
+        {"key": "assigned_node", "label": "分配节点", "type": "node_tag"},
+        {"key": "action", "label": "操作", "type": "action_buttons", "actions": ["资源调整", "暂停", "恢复", "终止", "移除"]}
+      ]
+    },
+    {
+      "id": "chat_assistant",
+      "name": "大模型任务助手",
+      "type": "drawer_chat",
+      "position": "right",
+      "width": 480,
+      "trigger": "float_button",
+      "icon": "MessageOutlined"
+    },
+    {
+      "id": "resource_edit_modal",
+      "name": "资源分配编辑弹窗",
+      "type": "modal",
+      "fields": [
+        {"label": "CPU (核)", "key": "cpu", "min": 0, "max": 128, "step": 1},
+        {"label": "GPU (卡)", "key": "gpu", "min": 0, "max": 16, "step": 1},
+        {"label": "内存 (GB)", "key": "mem", "min": 0, "max": 1024, "step": 4}
+      ],
+      "reference_fields": ["requested_cpu", "requested_gpu", "requested_mem"]
+    }
+  ],
+  "api_endpoints_used": [
+    {"endpoint": "GET /api/resources/nodes", "description": "获取算力节点列表"},
+    {"endpoint": "GET /api/resources/nodes/:id", "description": "获取节点详情"},
+    {"endpoint": "GET /api/resources/nodes/:id/history", "description": "获取节点历史指标", "params": ["metric", "period"]},
+    {"endpoint": "GET /api/resources/load", "description": "获取系统负载"},
+    {"endpoint": "GET /api/resources/topology", "description": "获取网络拓扑"},
+    {"endpoint": "GET /api/resources/edge-nodes", "description": "获取边缘节点"},
+    {"endpoint": "GET /api/resources/edge-nodes/summary", "description": "获取边缘节点汇总"},
+    {"endpoint": "GET /api/resources/supercomputing", "description": "获取超算节点"},
+    {"endpoint": "GET /api/resources/supercomputing-monitoring", "description": "获取超算节点监控"},
+    {"endpoint": "GET /api/tasks", "description": "获取任务列表"},
+    {"endpoint": "PATCH /api/tasks/:id/resources", "description": "更新任务资源分配"},
+    {"endpoint": "PUT /api/tasks/:id/status", "description": "更新任务状态(暂停/恢复/终止)"},
+    {"endpoint": "DELETE /api/tasks/:id", "description": "删除任务"},
+    {"endpoint": "POST /api/chat", "description": "大模型对话"}
+  ]
+}

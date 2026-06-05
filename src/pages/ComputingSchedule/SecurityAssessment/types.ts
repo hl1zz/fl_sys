@@ -322,4 +322,235 @@ export interface SecurityDataRoot {
   correlation_risks: DatasetCorrelationRisk[];
   compliance_sources: ComplianceSource[];
   storage_clusters: StorageClusterHealth[];
+  /** 🆕 from rpj·超算节点总览 */
+  supercomputing_security: SupercomputingNodeSecurity[];
+  /** 🆕 from zdg·EdgeControl → 后门攻击检测 */
+  backdoor_attack: BackdoorAttackDetection;
+  /** 🆕 from zdg·EdgeControl → 非IID数据偏斜 */
+  noniid_distribution: NonIIDDistribution;
+  /** 🆕 RationalTrust 时空双域信任评估 */
+  rational_trust: RationalTrustData;
+}
+
+/* ================================================================
+ * 🆕 增量类型：超算节点安全（来源：rpj·资源池管控 → 超算节点总览）
+ * ================================================================ */
+export interface SupercomputingNodeSecurity {
+  node_id: string;
+  node_name: string;
+  trust_score: number;
+  health_score: number;
+  warning_level: 'normal' | 'warning' | 'critical';
+  task_success_rate: number;
+  gradient_anomaly_count: number;
+  status: string;
+  compute_power: string;
+  cpu_cores: number;
+  gpu_count: number;
+  gpu_type: string;
+  network_bw: string;
+  capability_score: number;
+}
+
+/* ================================================================
+ * 🆕 增量类型：后门攻击检测面板（来源：zdg·EdgeControl → 联邦训练监控）
+ * ================================================================ */
+export interface BackdoorAttackDetection {
+  detected: boolean;
+  current_round: number;
+  suspect_node_id: string;
+  suspect_node_name: string;
+  gradient_deviation_sigma: string;
+  attack_round: number;
+  description: string;
+  suggestion: string;
+  security_status: {
+    gradient_clipping: boolean;
+    differential_privacy: boolean;
+    aggregation_algorithm: string;
+    algorithm_switched: boolean;
+    suspect_nodes: string[];
+  };
+}
+
+/* ================================================================
+ * 🆕 增量类型：非IID数据偏斜安全评估（来源：zdg·EdgeControl → 数据分布热力图）
+ * ================================================================ */
+export interface NonIIDDistribution {
+  alpha_options: number[];
+  default_alpha: number;
+  heatmap_data_by_alpha: Record<string, {
+    label: string;
+    risk_level: 'high' | 'medium' | 'low';
+    description: string;
+    data: number[][];
+  }>;
+  client_names: string[];
+  class_count: number;
+}
+
+/* ================================================================
+ * RationalTrust 时空双域信任评估（新增第5 Tab）
+ * ================================================================ */
+
+/** 空间域：5 维子空间明细 */
+export interface SpatialRiskSubspace {
+  sign_flip_rate: number;
+  coord_anomaly_rate: number;
+  sparsity: number;
+  nsr: number;
+  coupling_deviation: number;
+}
+
+/** 空间域：单节点 5 维得分 */
+export interface SpatialDimensionScores {
+  D1_gradient_quality: number;
+  D2_direction_consistency: number;
+  D3_security_risk: number;
+  D4_privacy_compliance: number;
+  D5_data_diversity: number;
+}
+
+/** 空间域：节点完整空间评估 */
+export interface NodeSpatialTrust {
+  node_id: string;
+  node_name: string;
+  dimensions: SpatialDimensionScores;
+  subspace: SpatialRiskSubspace;
+  overall_score: number;
+}
+
+/** 时间域：单轮信任快照 */
+export interface TrustSnapshot {
+  round: number;
+  alpha: number;
+  beta: number;
+  mu: number;
+  variance: number;
+  cusum_s_plus: number;
+  aggregation_weight: number;
+}
+
+/** 时间域：节点完整时间演化 */
+export interface NodeTemporalTrust {
+  node_id: string;
+  node_name: string;
+  history: TrustSnapshot[];
+  latest: TrustSnapshot;
+}
+
+/** CUSUM 变点事件 */
+export interface CUSUMChangeEvent {
+  round: number;
+  node_id: string;
+  node_name: string;
+  trigger_value: number;
+  threshold: number;
+  action: 'weight_fuse' | 'state_reset' | 'cooldown_start' | 'cooldown_end';
+  description: string;
+}
+
+/** 决策层枚举 */
+export type DecisionLayer = 'full_trust' | 'observation' | 'isolation' | 'rejection';
+
+/** 节点当前决策状态 */
+export interface NodeDecisionStatus {
+  node_id: string;
+  node_name: string;
+  mu: number;
+  variance: number;
+  cusum_s_plus: number;
+  layer: DecisionLayer;
+  layer_label: string;
+  layer_color: string;
+  aggregation_weight: number;
+  cooldown_remaining: number;
+}
+
+/** RationalTrust 完整数据根 */
+export interface RationalTrustData {
+  /** 空间域：所有节点最新 5 维得分 */
+  spatial: NodeSpatialTrust[];
+  /** 时间域：所有节点信任演化历史 */
+  temporal: NodeTemporalTrust[];
+  /** CUSUM 变点事件列表 */
+  cusum_events: CUSUMChangeEvent[];
+  /** 节点当前决策状态 */
+  decisions: NodeDecisionStatus[];
+  /** 系统级聚合 */
+  system: {
+    total_nodes: number;
+    full_trust_count: number;
+    observation_count: number;
+    isolation_count: number;
+    rejection_count: number;
+    avg_trust_mu: number;
+    avg_trust_variance: number;
+    active_cusum_alerts: number;
+  };
+  /** per-task × per-node 评分详情 */
+  task_trust_details: TaskTrustDetail[];
+}
+
+/* ================================================================
+ * 攻击检测：per-task × per-node 评分
+ * ================================================================ */
+
+/** 单节点在单个任务上的 5 维评分 + 异常计数 */
+export interface TaskNodeScore {
+  node_id: string;
+  node_name: string;
+  dimensions: SpatialDimensionScores;
+  subspace: SpatialRiskSubspace;
+  /** 该节点在该任务上的各维度异常次数（低于阈值计1次） */
+  anomaly_dims: {
+    D1: number;
+    D2: number;
+    D3: number;
+    D4: number;
+    D5: number;
+  };
+  total_anomalies: number;
+  overall_score: number;
+  mu: number;
+  variance: number;
+  layer: DecisionLayer;
+  layer_label: string;
+  layer_color: string;
+  weight: number;
+  /** 算法安全评估风险系数（0~1，越高越危险） */
+  algorithm_risk: number;
+  /** 数据安全评估 */
+  data_safety: {
+    epsilon_risk: number;      // ε 风险
+    compliance_risk: number;   // 合规风险
+    alpha_risk: number;        // 非IID偏斜风险
+    correlation_risk: number;  // 关联风险
+    overall_risk: number;      // 综合风险 0~1
+  };
+  /** 网络安全评估 */
+  network_safety: {
+    latency_risk: number;
+    packet_loss_risk: number;
+    bandwidth_risk: number;
+    link_status: string;
+    overall_risk: number;      // 综合风险 0~1
+  };
+}
+
+/** 单个任务在所有节点上的评分 */
+export interface TaskTrustDetail {
+  task_id: string;
+  task_name: string;
+  nodes: TaskNodeScore[];
+  /** 该任务系统级聚合 */
+  system: {
+    attacked: boolean;
+    attack_type: string;
+    avg_anomaly_rate: number;
+    avg_mu: number;
+    max_cusum: number;
+    total_rounds: number;
+    current_round: number;
+  };
 }

@@ -1,0 +1,82 @@
+基于多维时空信任评估的联邦学习鲁棒聚合框架
+
+摘  要	联邦学习架构在分布式协同训练中极易遭受恶意客户端的投毒攻击。现有防御方法普遍假设攻击者保持静态作恶模式，难以抵御理性攻击者（Rational Adversary）通过潜伏、间歇或渐进式策略实施的非平稳动态破坏。针对此问题，本文提出一种面向非平稳威胁的时空双域信任聚合框架（RationalTrust）。在空间域，该框架提取贡献质量、行为一致性、安全评估、隐私合规与数据多样性五个维度的异构特征。在时间域，引入基于非对称指数遗忘的信任动态演化机制，通过累积偏差惩罚持续抑制恶意节点的信誉恢复，并结合双向 CUSUM 变点检测增强对信任突变的实时感知能力。此外，框架采用贝叶斯信任建模，利用 Beta 分布的后验方差量化观测不确定度，在无需启发式规则的前提下，实现了对节点信誉的自适应评估与稳健利用。在 MNIST、Fashion-MNIST 与 CIFAR-100 数据集上的实验结果表明，在不同比例的恶意节点与多种自适应攻击环境下，RationalTrust 依然能维持极高的全局分类准确率。
+关键词  联邦学习；投毒攻击防御；理性攻击者；贝叶斯信任建模；鲁棒聚合
+中图法分类号	　　　DOI号 
+Robust Aggregation Framework for Federated Learning Based on Multi-Dimensional Spatiotemporal Trust Evaluation
+
+Abstract	Federated learning architectures are highly vulnerable to poisoning attacks from malicious clients during distributed collaborative training. Existing defense methods generally assume that attackers maintain a static malicious behavior pattern, making it difficult to defend against non-stationary dynamic disruptions launched by rational adversaries through stealthy, intermittent, or progressive strategies. To address this issue, this paper proposes RationalTrust, a spatiotemporal dual-domain trust aggregation framework oriented towards non-stationary threats. In the spatial domain, the framework extracts heterogeneous features from five dimensions: contribution quality, behavioral consistency, security assessment, privacy compliance, and data diversity. In the temporal domain, a dynamic trust evolution mechanism based on asymmetric exponential forgetting is introduced to continuously suppress the reputation recovery of malicious nodes via cumulative deviation penalties. This is combined with bidirectional CUSUM change-point detection to enhance the real-time perception capability of sudden trust mutations. Furthermore, the framework adopts Bayesian trust modeling, utilizing the posterior variance of the Beta distribution to quantify observation uncertainty, thereby achieving adaptive evaluation and robust utilization of node reputation without the need for heuristic rules. Experimental results on the MNIST, Fashion-MNIST, and CIFAR-100 datasets demonstrate that RationalTrust can consistently maintain exceptionally high global classification accuracy under varying proportions of malicious nodes and diverse adaptive attack environments.
+Key words	Federated learning; poisoning attack defense; rational adversary; Bayesian trust modeling; robust aggregation
+
+
+
+1引言
+联邦学习能够在不共享原始数据的条件下，在多个客户端之间实现去中心化的模型训练 [1, 2]。在打破数据孤岛、促进大数据跨域共享的趋势下，这种数据留在本地、模型参数在网络中流动的范式，已成为大数据协同挖掘与智能计算的重要支撑 [4, 5]，被广泛应用于医疗数据共享 [6] 与金融风控 [7] 等场景。然而，数据不出域虽然缓解了底层数据的隐私泄露危机，但其分布式且高度开放的协作架构，却将安全风险转移到了模型交互层面。这种依赖多方参数聚合的机制，使得系统天然暴露于拜占庭投毒与后门植入等严重的对抗性威胁中 [8, 9, 10]。
+传统的防御机制往往假设恶意客户端从第一轮起便持续作恶，攻击模式在整个训练过程中保持静态不变。然而，随着防御手段的演进，联邦学习正面临着更具威胁性的理性攻击者与非平稳攻击策略 [11, 12]。这类攻击者会根据防御反馈动态调整行为：例如在前期正常参与以积累高信誉，随后伺机突然投毒；周期性地在良性与恶意行为间切换以规避检测；或逐步增加攻击幅度使得单轮偏差始终低于阈值 [13, 14]。这类攻击的核心特征是行为的时变性与高度隐蔽性，使得依赖单轮快照过滤的传统防御面临严峻挑战。
+尽管现有研究提出了多类鲁棒聚合与信誉评估机制，但它们在应对上述动态威胁时普遍呈现出空间域强、时间域弱的不对称局限。一方面，多数鲁棒聚合方法完全无状态，仅依赖当前轮次的几何统计特征进行过滤，无法追踪跨轮次的行为轨迹或识别结构性突变 [15, 16, 17]；另一方面，现有的动态信誉机制大多采用固定且对称的权重调整规则，缺乏有效的遗忘机制，导致潜伏攻击者可轻易利用长期积累的历史声誉作恶 [18, 19]。更为关键的是，现有的信任模型多依赖单一标量进行点估计，缺乏对节点信任不确定度的严谨量化，不仅难以区分高信任但不稳定与中等信任但稳定的节点，也无法有效解决冷启动阶段新节点动态加入时的风险控制问题 [21, 22]。
+针对上述非平稳威胁与动态防御局限，本文提出时空双域动态信任框架RationalTrust，不同于现有防御机制仅能通过人工堆叠启发式规则建立观测指标到权重系数的浅层映射。在空间域从贡献质量、行为一致性、安全风险等五个互补维度提取异构特征；在时间域，将序贯变点检测与动态概念漂移追踪引入联邦学习信任演化过程，构建双轨响应机制，以实现对急性潜伏投毒和慢性隐蔽漂移的精准剥离；同时RationalTrust 引入贝叶斯 Beta 分布对信任状态进行建模 ，自然量化了信任水平与不确定度，并基于后验方差设计了非对称信任更新与四层动态决策机制，在无需启发式规则的前提下，为联邦学习提供了细粒度、高适应性的安全防护。
+2相关工作
+2.1 联邦学习鲁棒聚合方法
+为应对联邦学习中复杂的恶意威胁，研究者提出了多类防御与信任评估策略。Yin等人 [15] 提出了修剪均值鲁棒聚合算法，通过在每一轮通信中直接截除参数各个维度上的极端值，引入了一种无状态的单轮统计过滤机制来保障模型收敛。为了克服单特征截断的局限性，Fung等人 [36] 提出了FoolsGold算法，并引入了基于跨节点参数同质性的降权机制，旨在通过识别并惩罚具有高度结构相似性的异常向量来缓解协同投毒攻击。近期，Younesi 等人 [19] 提出了FLARE框架，构建了从局部观测指标到聚合权重的自适应映射关系。然而，这种映射过程仍由启发式经验参数驱动，缺乏对信任演化过程的序贯统计分析，无法提供基于贝叶斯推断的概率不确定性量化。总体而言，尽管现有防御工作在特定场景下取得了一定进展，但这些方法或依赖单轮或维度间独立阈值截断，局限于离散属性的浅层映射；在应对理性攻击者复杂的动态隐蔽策略时，现有机制难以实现自适应的演化跟踪与阻断，普遍缺乏多维度时空协同的细粒度决策能力。
+2.2 联邦学习中的攻击模型
+联邦学习的数据不动模型动范式有效规避了原始数据泄露，但开放的参数交换通道与去中心化的控制权暴露了系统的攻击面，面临着来自数据、模型、系统与隐私等多个维度的多样化威胁 [30]；在数据投毒方面，攻击者旨在通过操控本地数据破坏模型完整性，典型手段包括将训练数据标签篡改为错误类别的标签翻转 [31]；模型投毒更为直接，攻击者通过篡改上传更新显著破坏聚合结果，常见方式包括梯度缩放 [9, 32]、注入随机噪声，以及将偏差精心控制在统计阈值之内以规避常规异常检测的隐蔽协调投毒（ALIE攻击）[13, 33]；此外，系统层攻击主要针对基础设施与激励机制，包括只接受全局模型下发而不贡献有用局部更新的自由骑士 [34, 35]、伪造大量身份以攫取聚合权重的女巫攻击 [36] 以及针对传输链路的通信干扰；在隐私推断攻击中，恶意服务端或参与方可利用共享的梯度或参数，通过成员推断 [37]、梯度反演 [38, 39] 及模型抽取 [40] 等技术反向窃取客户端的敏感数据，综上所述，这些层出不穷的隐蔽攻击模式从完整性、可用性与隐私性等层面严重削弱了联邦学习系统的可信度与鲁棒性。
+
+图1 时空双域信任评估与自适应聚合框架整体架构
+
+3算法框架
+3.1 整体框架与设计理念
+RationalTrust的核心设计将客户端可信度评估解耦为空间域与时间域两个维度。在空间域，系统从贡献质量、行为一致性、安全风险、隐私合规与数据多样性五个互补维度协同刻画客户端行为特征；这种五维互补的核心优势在于，任一维度的攻击痕迹均无法被其他维度的高分掩盖，从而阻断恶意节点通过“局部攻击配合其余维度伪装”来规避检测的企图。在时间域，针对潜伏投毒与慢性梯度漂移等非平稳攻击，本文构建了包含指数遗忘、双向 CUSUM 变点检测与累积偏差惩罚的三层时间响应机制，以打破恶意节点通过长期伪装建立高信任状态的企图，赋予系统对行为突变的敏锐捕捉与渐进抑制能力。最终在单轮聚合中，空间域提取的多维特征驱动贝叶斯信任演化，时间域的衰减与惩罚机制精准剥离非平稳威胁，双域指标共同驱动分层决策与动态加权，从而在拦截异常干扰的同时最大化高质量更新增益，保障全局模型的鲁棒收敛。
+3.2 空间域：多维特征提取机制
+多维特征提取作为RationalTrust空间域的基础模块，旨在对客户端行为特征进行高维形式化建模。针对各指标独立评估存在的局限性，本文构建了五维互补的特征提取体系，进而全面刻画节点的异质化行为空间。各维度之间既各自独立，又通过标准化后的多维特征向量形成协同约束，为后续的贝叶斯信任演化与聚合决策提供稳健支撑。
+3.2.1 梯度质量评估
+节点梯度质量反映了局部更新对全局模型收敛的实质推力。为屏蔽极端节点干扰，系统首先剔除极值并计算有效客户端集合 $\mathcal{C}_{eff}^t$ 的修剪均值 $\bar{g}_{trim}^t = \frac{1}{|\mathcal{C}_{eff}^t|} \sum_{j \in \mathcal{C}_{eff}^t} g_j^t$ 作为鲁棒基线。随后，引入留一法评估节点 $k$ 的边际影响力：
+$$s_k^t = \|\bar{g}_{-k}^t - \bar{g}_{trim}^t\|_2$$
+其中 $\bar{g}_{-k}^t$ 为剔除节点 $k$ 后的聚合均值。将 $s_k^t$ 经极差归一化（Min-Max Normalization）得到 $\tilde{D}_1^k(t)$ 后，引入指数平滑机制以吸收单轮随机震荡（设平滑系数 $\gamma_{D1}=0.3$），最终得到质量得分：
+$$D_1^k(t) = \gamma_{D1} D_1^k(t-1) + (1 - \gamma_{D1}) \tilde{D}_1^k(t)$$
+3.2.2 方向一致性
+为防范间歇性变向投毒，系统通过指数移动平均独立维护节点跨轮次的更新轨迹（设衰减系数 $\alpha_{EMA}=0.7$）：
+$$\bar{g}_{EMA}^k(t) = \alpha_{EMA} \cdot \bar{g}_{EMA}^k(t-1) + (1 - \alpha_{EMA}) \cdot \Delta w_k^t$$
+随后，计算当前更新矢量 $\Delta w_k^t$ 与历史轨迹 $\bar{g}_{EMA}^k(t)$ 的余弦相似度 $c_k^t = \frac{\langle \Delta w_k^t, \bar{g}_{EMA}^k(t) \rangle}{\|\Delta w_k^t\|_2 \, \|\bar{g}_{EMA}^k(t)\|_2}$，并将其线性映射至 $[0, 1]$ 区间得到方向一致性度量：
+$$D_2^k(t) = \frac{c_k^t + 1}{2}$$
+该度量可有效识别短期内异常偏离历史轨迹的伪装节点。
+3.2.3 安全风险多阶段检测
+针对结构高度复杂的高级梯度投毒攻击，吧、本节聚焦于梯度更新内部的微观结构异常，将风险检测解耦为五个与前述维度形成互补的子空间：首先是符号翻转率 $w_k^{sign}$，通过统计节点梯度与全局均值在逐坐标上符号相反的比例，捕捉微观级别的方向冲突；其次是坐标异常率 $w_k^{coord}$，计算节点局部梯度偏离全局均值的相对幅度（分母引入极小常数 $\epsilon_{num}$ 保障数值稳定）超过指定阈值 $\eta$ 的坐标占比，以此识别局部坐标注入攻击；第三是更新稀疏度 $w_k^{sparse}$，统计梯度中绝对值小于判定阈值 $\epsilon$ 的近零坐标比例，防范攻击者仅篡改少量参数而隐蔽其余维度的企图；第四是噪声信号比（NSR） $w_k^{nsr}$，通过计算节点梯度偏差的平方 L2 范数与包含平滑项的全局均值平方 L2 范数的比值，综合评估更新的相对畸变程度；最后是层间耦合偏差 $w_k^{coupling}$，计算节点各网络层梯度间的皮尔逊相关系数与全局层间相关系数的绝对差值之和，旨在识别层级协同投毒攻击。在提取上述五个维度的子空间异常度量 $w_k^m \ (m \in \{sign, coord, sparse, nsr, coupling\})$ 后，系统采用非线性函数对其进行软化惩罚，并加权融合为最终的综合风险得分：
+$$D_3^k = \sum_{m} \omega_m \cdot \frac{1}{1 + \exp(-\lambda_m (w_k^m - \tau_m))}$$
+基于上述多阶段检测机制的非线性融合，该综合得分量化了节点在微观结构上的风险演化。
+3.2.4 数据多样性
+数据多样性度量旨在挖掘并量化节点本地异构数据对全局模型的互补增益。系统首先计算单一节点更新 $\Delta w_k^t$ 与群体集合 $\mathcal{C}^t$ 中所有节点更新的平均余弦距离 $u_k^t = \frac{1}{|\mathcal{C}^t|} \sum_{j \in \mathcal{C}^t} \left(1 - \frac{\langle \Delta w_k^t, \Delta w_j^t \rangle}{\|\Delta w_k^t\|_2 \, \|\Delta w_j^t\|_2}\right)$ 以提取其特征独特性，并将其经极差归一化映射为 $\hat{u}_k^t$。然而，恶意节点极易通过注入无关噪声伪造虚假的独特性以骗取聚合权重。为此，本文引入基于梯度质量的正向门控机制，将最终的多样性度量严格约束为：
+$$D_5^k = \hat{u}_k^t \cdot \mathbb{I}(D_1^k > \theta_{div})$$
+式中，$\mathbb{I}(\cdot)$ 为指示函数，$\theta_{div}$ 为质量判定界限（本文设定为0.1）。该机制确保当且仅当节点的实质贡献质量 $D_1^k$ 达标时，其差异性方可被激活转化为系统增益，有效规避了差异性度量被恶意噪声劫持的风险，实现了多维特征间的严密协同与制约。
+3.2.5 隐私合规度
+在搭载差分隐私机制的联邦框架内，异常的梯度范数膨胀往往潜藏着隐私推断或模型放缩攻击。为防范此风险并维持隐私预算的安全边界，本文以当前轮次最大梯度范数：
+$$M^t = \max_j \|\Delta w_j^t\|_2$$
+为基准，将隐私合规度形式化为：
+$$D_4^k = 1 - \frac{\|\Delta w_k^t\|_2}{M^t}$$
+该度量策略有效压制了节点的越界范数增长，在保障系统整体隐私预算严密闭环的同时，也为后续的权重下调与观察期机制提供了限制高范数节点的关键约束。
+在完成上述全部维度的度量后，系统统一应用极差规范化处理算法，以消除不同评估指标因物理量纲产生的尺度差异：
+$$D_i^{k, norm} = \frac{D_i^k - \min_j D_i^j}{\max_j D_i^j - \min_j D_i^j}, \quad i = 1, \dots, 5$$
+该标准化过程确保所有维度在同一度量尺度下可比，进而为后续的多因子融合和动态聚合提供一致输入。最终构建出高度可比的标准化多维信任特征空间，记为 $\mathbf{D}^k(t) = [D_1^{k, norm}(t), D_2^{k, norm}(t), D_3^{k, norm}(t), D_4^{k, norm}(t), D_5^{k, norm}(t)]$。
+3.3 时间域：贝叶斯信任演化与双层异常响应
+依托空间域提取的标准化多维信任特征，为克服传统防御机制在应对潜伏投毒等动态攻击时缺乏历史追踪能力的缺陷，本文在时间域构建了基于贝叶斯框架的信任演化模型，并辅以双层异常响应机制，进而捕获瞬时突变与持续行为漂移两类非平稳威胁模式
+3.3.1 Beta分布信任建模与非对称更新
+本节旨在将空间域的五维标准化特征，转化为时间域中可持续追踪的信任演化轨迹。系统首先通过加权聚合，计算出反映节点当轮整体行为质量的综合得分 $q_k^t = \sum_{i=1}^{5} \omega_i \cdot D_i^{k, norm}(t)$。为克服传统标量评分无法量化“不确定度”的局限，本文将节点 $k$ 的信任状态建模为 Beta 分布 $T_k \sim \text{Beta}(\alpha_k, \beta_k)$。其均值 $\mu_k^t = \frac{\alpha_k^t}{\alpha_k^t + \beta_k^t}$ 与方差 $\sigma_k^2$ 协同量化了当前的信任期望与分布波动；初始状态设为均匀分布（$\alpha_k^0 = \beta_k^0 = 1$），客观反映了冷启动阶段新节点信任状态的完全不确定性。
+在联邦学习的动态对抗中，高级攻击者常采用“长期潜伏攒信誉、伺机突发投毒”的非平稳策略。为打破这种伪装企图，本文引入指数遗忘因子 $\gamma \in (0, 1)$，并设计了“惩罚极快、奖励极慢”的非对称递推更新机制：
+$$\alpha_k^t = \max\left(1, \; \gamma \cdot \alpha_k^{t-1} + \eta_{up} \cdot q_k^t \cdot \mathbb{I}(q_k^t > \tau_{good})\right)$$
+$$\beta_k^t = \max\left(1, \; \gamma \cdot \beta_k^{t-1} + \eta_{down} \cdot (1 - q_k^t) \cdot \mathbb{I}(q_k^t < \tau_{low})\right)$$
+该演化机制在攻防博弈中具备双重制约效用：一方面，上下界触发阈值（$\tau_{good} > \tau_{low}$）为参数更新构筑了“中性静默区”，有效过滤了正常数据异构性带来的偶然震荡；另一方面，由于负向惩罚步长严格大于正向奖励步长（$\eta_{down} \gg \eta_{up}$），且历史证据 $\gamma$ 按指数级衰减，这迫使节点必须持续贡献高质量更新以维持信誉；一旦发生投毒越界，其 $\beta_k^t$ 将呈指数级爆发，瞬间击溃其长期积累的信任均值。同时，系统通过对演化参数施加恒大于 1 的截断下界，从底层防范了概率分布向极端形态退化的风险。
+3.3.2 序贯变点检测——行为突变的快速响应
+前述非对称更新机制虽能有效捕捉信任度长期的慢性渐变特征，但受限于指数演化的内在平滑惯性，难以对恶意节点由长期蛰伏骤然转入高频投毒的突发性行为变异作出快速响应。针对此局限，本节引入序贯变点检测（CUSUM）理论，以实现对信任期望序列结构性突变的敏锐捕获与即时隔离。本文将节点的信任均值 $\mu_k^t$ 建模为在线演化的非平稳时间序列，系统于初始预热阶段（前 $B$ 轮）估算节点 $k$ 的稳态信任基线 $\bar{\mu}_k^{base} = \frac{1}{B} \sum_{i=1}^{B} \mu_k^i$。此后，系统基于时间序列的下行漂移特征，逐轮递推构建单侧 CUSUM 统计量：
+$$S_k^+(t) = \max\left(0,\ S_k^+(t-1) + (\bar{\mu}_k^{base} - \mu_k^t) - \kappa\right)$$
+式中，$S_k^+(0) = 0$；$\kappa$ 为漂移容忍度，用于滤除由数据异构性引起的正常波动。当节点信任均值持续低于基线时，偏差将被累积；一旦 $S_k^+(t)$ 超过预设阈值 $h$，即判定发生行为突变并立即触发三级阻断机制：首先实施权重熔断，按惩罚因子 $\rho_{penalty}$ 衰减其当轮聚合权重；其次执行状态重置，通过缩减 $\alpha_k^t$ 并放大 $\beta_k^t$ 将其信任均值降至不可信区间；最后引入冷却期，在后续设定轮次内限制其信任恢复速率。待冷却期结束，统计量 $S_k^+$ 归零重启。该机制弥补了指数平滑的滞后缺陷，实现了对突变攻击的快速隔离。
+3.3.3 累积偏差惩罚——持续低贡献的量化抑制
+序贯变点检测虽能捕获信任突变，但难以有效约束未触发报警阈值的慢性退化节点。为此，本节构建累积偏差惩罚机制，以追踪节点多维特征相对于群体共识的持续负向偏离。给定第 $t$ 轮全局特征均值向量 $\bar{\mathbf{D}}^t = \frac{1}{|\mathcal{C}^t|} \sum_{j \in \mathcal{C}^t} \mathbf{D}^j(t)$，系统首先提取节点劣于全局均值的单轮负向偏差 $\delta_k^t$，并基于指数移动平均（平滑系数 $\lambda_d \in (0, 1)$）递推其累积偏差 $C_{drift}^{k,t}$（初始值 $C_{drift}^{k,0} = 0$）：
+$$\delta_k^t = \sum_{i=1}^{5} \max\left(0,\ \bar{D}_i^t - D_i^{k, norm}(t)\right), \quad C_{drift}^{k,t} = (1 - \lambda_d) \cdot C_{drift}^{k,t-1} + \lambda_d \cdot \delta_k^t$$
+基于该累积偏差，引入控制衰减陡峭度的参数 $\beta_d > 0$，构建 Sigmoid 软惩罚因子：
+$$\phi_k^{drift} = \frac{2}{1 + \exp(\beta_d \cdot C_{drift}^{k,t})}$$
+该机制表明，当节点表现处于正常波动区间时，惩罚因子近乎为 1；而当节点出现慢性退化致使偏差持续累积时，$\phi_k^{drift}$ 将平滑趋近于 0。该因子最终作为独立乘子嵌入聚合权重公式中，实现了对持续低质贡献节点的渐进式权重抑制。
+3.4 自适应融合与分层模型聚合
+基于时空双域度量，RationalTrust 通过多因子机制实现向全局聚合权的自适应映射。在空间域融合中，安全层提取特征最小下界以确立非补偿性安全底线，隐私层与价值层分别映射合规度与多样性增益，三者经指数加权几何耦合后形成综合信任评价，确保单点维度异常即可触发整体分数的阶跃式下降。在时间域决策上，系统依托信任均值与方差对节点实施动态分层管控：将节点划分为全额赋权的主力组、限制权重的观察组及强制隔离的软排除组，通过分层调节系数 $\mathbb{M}_k$ 实现对不同信誉成熟度节点的差异化准入。最终，单轮聚合权重由多项因子乘性耦合构成：
+$$\omega_k = \mathbb{M}_k \cdot (\mu_k^2 \cdot n_k) \cdot C_k \cdot \phi_k^{drift}$$
+式中，$n_k$ 为样本量；$\mu_k^2$ 用于放大信誉级差；$C_k$ 为调节历史样本不确定性的确定度因子；$\phi_k^{drift}$ 为慢性漂移抑制乘子。**调节系数 $\mathbb{M}_k$ 根据分层结果取值**：主力组取 1.0，软排除组取 0，观察组则取随参与轮次线性增长的观察期上限 $\kappa_k$，旨在抑制新节点的初始冲击。为增强防御韧性，系统在聚合前基于中位数自适应阈值对局部梯度执行硬裁剪，全局模型最终依据归一化权重完成安全迭代：
+$$w_{t+1} = w_t + \sum_{k \in \mathcal{C}^t} \frac{\omega_k}{\sum_j \omega_j} \Delta \tilde{w}_k$$
+该框架通过多级因子的有机整合，确立了 RationalTrust 在非平稳对抗环境下的强鲁棒收敛边界。

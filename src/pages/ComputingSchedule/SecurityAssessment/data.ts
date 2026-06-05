@@ -14,7 +14,11 @@ import type {
   DatasetCorrelationRisk,
   ComplianceSource,
   StorageClusterHealth,
+  SupercomputingNodeSecurity,
+  BackdoorAttackDetection,
+  NonIIDDistribution,
 } from './types';
+import { RATIONAL_TRUST_DATA } from './data_rational_trust';
 
 export const SECURITY_DATA: SecurityDataRoot = {
   /* ================================================================
@@ -357,6 +361,107 @@ export const SECURITY_DATA: SecurityDataRoot = {
     { cluster_id: 'storage-changsha-01', cluster_name: '长沙存储集群', capacity_tb: 20, used_tb: 10.8, used_pct: 54, io_performance: '3.4GB/s', status: 'online' },
     { cluster_id: 'storage-zhengzhou-01', cluster_name: '郑州存储集群', capacity_tb: 20, used_tb: 12.8, used_pct: 64, io_performance: '3.2GB/s', status: 'online' },
   ] satisfies StorageClusterHealth[],
+
+  /* ================================================================
+   * 🆕 超算节点安全（来源：rpj·资源池管控 → 超算节点总览）
+   * ================================================================ */
+  supercomputing_security: [
+    { node_id: 'sc-shenzhen-01', node_name: '深圳超算中心', trust_score: 96, health_score: 93, warning_level: 'normal', task_success_rate: 0.97, gradient_anomaly_count: 0, status: 'online', compute_power: '512 PFLOPS', cpu_cores: 2048, gpu_count: 128, gpu_type: 'NVIDIA A100 80G', network_bw: '400Gbps', capability_score: 95 },
+    { node_id: 'sc-shanghai-01', node_name: '上海超算中心', trust_score: 94, health_score: 91, warning_level: 'normal', task_success_rate: 0.95, gradient_anomaly_count: 0, status: 'online', compute_power: '480 PFLOPS', cpu_cores: 1800, gpu_count: 96, gpu_type: 'NVIDIA A100 80G', network_bw: '400Gbps', capability_score: 92 },
+    { node_id: 'sc-beijing-01', node_name: '北京超算中心', trust_score: 91, health_score: 87, warning_level: 'normal', task_success_rate: 0.93, gradient_anomaly_count: 1, status: 'online', compute_power: '420 PFLOPS', cpu_cores: 1600, gpu_count: 64, gpu_type: 'NVIDIA H800 80G', network_bw: '300Gbps', capability_score: 88 },
+    { node_id: 'sc-tianjin-01', node_name: '天津西青超算中心', trust_score: 81, health_score: 78, warning_level: 'warning', task_success_rate: 0.85, gradient_anomaly_count: 2, status: 'online', compute_power: '256 PFLOPS', cpu_cores: 1024, gpu_count: 48, gpu_type: 'NVIDIA A100 80G', network_bw: '200Gbps', capability_score: 72 },
+    { node_id: 'sc-chengdu-01', node_name: '成都超算中心', trust_score: 85, health_score: 82, warning_level: 'normal', task_success_rate: 0.88, gradient_anomaly_count: 1, status: 'online', compute_power: '320 PFLOPS', cpu_cores: 1280, gpu_count: 56, gpu_type: 'NVIDIA V100 32G', network_bw: '200Gbps', capability_score: 78 },
+    { node_id: 'sc-xian-01', node_name: '西安超算中心', trust_score: 72, health_score: 68, warning_level: 'warning', task_success_rate: 0.78, gradient_anomaly_count: 3, status: 'online', compute_power: '180 PFLOPS', cpu_cores: 768, gpu_count: 32, gpu_type: 'NVIDIA V100 32G', network_bw: '100Gbps', capability_score: 65 },
+  ] satisfies SupercomputingNodeSecurity[],
+
+  /* ================================================================
+   * 🆕 后门攻击检测（来源：zdg·EdgeControl → 联邦训练监控）
+   * ================================================================ */
+  backdoor_attack: {
+    detected: true,
+    current_round: 24,
+    suspect_node_id: 'edge-xian-01',
+    suspect_node_name: '西安边缘节点',
+    gradient_deviation_sigma: '2.5σ',
+    attack_round: 12,
+    description: '第12轮: 客户端 edge-xian-01 梯度偏差超过 2σ 阈值，持续偏离至第24轮已超 2.5σ。疑为后门攻击节点，试图通过注入恶意梯度样本影响全局模型收敛方向。',
+    suggestion: '决策大脑已自动切换聚合算法至 Bulyan，剔除可疑节点梯度更新。此告警已同步至调度中枢。建议运维人员进一步审查该节点历史行为。',
+    security_status: {
+      gradient_clipping: true,
+      differential_privacy: true,
+      aggregation_algorithm: 'Bulyan',
+      algorithm_switched: true,
+      suspect_nodes: ['edge-xian-01'],
+    },
+  } satisfies BackdoorAttackDetection,
+
+  /* ================================================================
+   * 🆕 非IID数据偏斜安全评估（来源：zdg·EdgeControl → 数据分布热力图）
+   * ================================================================ */
+  noniid_distribution: {
+    alpha_options: [0.1, 0.5, 1.0],
+    default_alpha: 0.5,
+    client_names: ['深圳边缘', '北京边缘', '上海边缘', '广州边缘', '成都边缘', '武汉边缘', '西安边缘', '杭州边缘', '南京边缘', '重庆边缘'],
+    class_count: 10,
+    heatmap_data_by_alpha: {
+      '0.1': {
+        label: 'α=0.1 极度偏斜',
+        risk_level: 'high',
+        description: '各客户端仅持有极少数类别数据，训练收敛慢、后门攻击成功率可达 72%，隐私泄露风险高',
+        data: [
+          [422, 0, 0, 0, 0, 0, 240, 0, 0, 338],
+          [0, 0, 518, 0, 0, 0, 0, 0, 482, 0],
+          [0, 405, 0, 0, 0, 0, 0, 315, 0, 280],
+          [0, 0, 0, 556, 0, 0, 0, 444, 0, 0],
+          [0, 0, 0, 0, 480, 520, 0, 0, 0, 0],
+          [320, 0, 0, 0, 0, 0, 0, 680, 0, 0],
+          [0, 0, 0, 0, 0, 350, 650, 0, 0, 0],
+          [0, 290, 0, 0, 0, 0, 0, 0, 710, 0],
+          [0, 0, 380, 0, 0, 0, 0, 0, 0, 620],
+          [0, 0, 0, 500, 0, 0, 500, 0, 0, 0],
+        ],
+      },
+      '0.5': {
+        label: 'α=0.5 中等偏斜',
+        risk_level: 'medium',
+        description: '各客户端主要分布在某些类别但有一定混合，训练需较多轮次收敛，后门攻击成功率约 35%',
+        data: [
+          [210, 45, 110, 22, 170, 15, 310, 8, 95, 15],
+          [65, 240, 55, 180, 20, 310, 12, 95, 18, 5],
+          [110, 28, 195, 45, 88, 12, 380, 5, 122, 15],
+          [22, 170, 55, 220, 15, 45, 310, 8, 140, 15],
+          [180, 18, 120, 8, 195, 75, 15, 310, 5, 74],
+          [35, 88, 12, 310, 8, 240, 55, 180, 15, 57],
+          [8, 320, 5, 122, 15, 45, 210, 7, 250, 18],
+          [95, 15, 380, 5, 122, 18, 65, 240, 8, 52],
+          [15, 310, 8, 95, 18, 5, 110, 28, 195, 216],
+          [55, 180, 15, 57, 8, 250, 45, 210, 7, 173],
+        ],
+      },
+      '1.0': {
+        label: 'α=1.0 接近 IID',
+        risk_level: 'low',
+        description: '各客户端数据分布均匀，训练收敛快、公平性好，后门攻击成功率仅约 8%',
+        data: [
+          [102, 98, 105, 96, 108, 95, 101, 99, 97, 99],
+          [99, 103, 97, 101, 98, 104, 96, 102, 100, 100],
+          [101, 97, 100, 103, 99, 98, 104, 96, 102, 100],
+          [98, 104, 96, 102, 101, 99, 100, 103, 97, 100],
+          [100, 101, 99, 98, 102, 97, 103, 100, 104, 96],
+          [97, 102, 103, 99, 100, 101, 98, 104, 96, 100],
+          [103, 96, 104, 100, 97, 102, 99, 101, 98, 100],
+          [104, 99, 98, 101, 96, 103, 97, 100, 102, 100],
+          [96, 100, 102, 97, 104, 99, 101, 98, 103, 100],
+          [100, 97, 99, 104, 96, 102, 98, 101, 100, 103],
+        ],
+      },
+    },
+  } satisfies NonIIDDistribution,
+
+  /* ================================================================
+   * RationalTrust 时空双域信任评估（新增第5 Tab）
+   * ================================================================ */
+  rational_trust: RATIONAL_TRUST_DATA,
 };
 
 export default SECURITY_DATA;
