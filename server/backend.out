@@ -1,1 +1,15 @@
 nohup: 忽略输入
+INFO:     Started server process [3219375]
+INFO:     Waiting for application startup.
+2026-06-11 17:41:32.673 | INFO     | app.main:lifespan:18 - Starting FL System Backend v0.1.0
+2026-06-11 17:41:32.675 | INFO     | app.main:lifespan:20 - Database tables created
+2026-06-11 17:41:32.681 | INFO     | app.core.redis_logger:log_connect:67 - CONNECT | url=redis://localhost:6379/0
+2026-06-11 17:41:32.682 | INFO     | app.core.redis:init_redis:26 - [Redis] Connected: redis://localhost:6379/0
+2026-06-11 17:41:32.682 | INFO     | app.main:lifespan:24 - Security timeline generator started
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:10825 (Press CTRL+C to quit)
+[DB] PostgreSQL connected: 10.129.209.249:5433/computing_network
+INFO:     127.0.0.1:56250 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53952 - "GET /api/security/timeline HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44024 - "GET /api/security/timeline HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42744 - "GET /health HTTP/1.1" 200 OK
