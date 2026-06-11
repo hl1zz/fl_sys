@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     LLM_MODEL: str = "gpt-3.5-turbo"
 
     # CORS
-    CORS_ORIGINS: list[str] = ["http://localhost:8019", "http://localhost:5173"]
+    CORS_ORIGINS: list[str] = ["http://localhost:8019", "http://localhost:5173", "http://localhost:5180"]
 
     class Config:
         env_file = ".env"

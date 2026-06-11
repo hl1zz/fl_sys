@@ -5,7 +5,12 @@ import {
   ExperimentOutlined,
   WifiOutlined,
   DesktopOutlined,
+  LineChartOutlined,
+  ArrowUpOutlined,
+  ArrowDownOutlined,
+  MinusOutlined,
 } from '@ant-design/icons';
+import ReactECharts from 'echarts-for-react';
 import type { SecurityDataRoot, SecurityLayer } from './types';
 import { SECURITY_LAYER_LABELS } from './types';
 import SECURITY_DATA from './data';
@@ -40,9 +45,20 @@ function gradeToColor(g: string): string {
   return '#ff4d4f';
 }
 
+/** 态势时序快照 */
+interface PostureSnapshot {
+  time: string;
+  overall_score: number;
+  overall_grade: string;
+  dimensions: Record<SecurityLayer, { score: number }>;
+}
+
 const GlobalSecurityPosture: React.FC = () => {
   const [data, setData] = useState<SecurityDataRoot>(SECURITY_DATA);
   const [modalLayer, setModalLayer] = useState<SecurityLayer | null>(null);
+  const [history, setHistory] = useState<PostureSnapshot[]>([]);
+  const [selectedSnap, setSelectedSnap] = useState<PostureSnapshot | null>(null);
+  const [snapModalOpen, setSnapModalOpen] = useState(false);
 
   useEffect(() => {
     const tick = setInterval(() => {
@@ -62,7 +78,7 @@ const GlobalSecurityPosture: React.FC = () => {
         else if (newOverall >= 75) grade = 'B';
         else if (newOverall >= 70) grade = 'C+';
         else grade = 'C';
-        return {
+        const nextData = {
           ...prev,
           global_posture: {
             ...prev.global_posture,
@@ -72,10 +88,49 @@ const GlobalSecurityPosture: React.FC = () => {
             snapshot_time: new Date().toISOString(),
           },
         };
+        // 记录时序快照
+        const snap: PostureSnapshot = {
+          time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+          overall_score: Math.round(newOverall * 10) / 10,
+          overall_grade: grade,
+          dimensions: Object.fromEntries(layers.map(l => [l, { score: dims[l].score }])) as Record<SecurityLayer, { score: number }>,
+        };
+        setHistory(prevH => { const next = [...prevH, snap]; return next.length > 30 ? next.slice(-30) : next; });
+        return nextData;
       });
     }, 30000);
     return () => clearInterval(tick);
   }, []);
+
+  // 初始快照（造 20 条历史数据）
+  useEffect(() => {
+    const layers: SecurityLayer[] = ['data', 'algorithm', 'network', 'system'];
+    const p = data.global_posture;
+    const now = new Date(p.snapshot_time);
+    const initial: PostureSnapshot[] = Array.from({ length: 20 }, (_, i) => {
+      const t = new Date(now.getTime() - (19 - i) * 30000);
+      const time = t.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const dims = { ...p.dimensions };
+      // 让历史数据在最终值附近波动，越近越逼近当前值
+      const ratio = (i + 1) / 20;
+      const dataScore = Math.max(50, Math.min(100, Math.round(p.dimensions.data.score + (Math.random() - 0.5) * 12 * (1 - ratio * 0.6))));
+      const algoScore = Math.max(50, Math.min(100, Math.round(p.dimensions.algorithm.score + (Math.random() - 0.5) * 14 * (1 - ratio * 0.6))));
+      const netScore = Math.max(50, Math.min(100, Math.round(p.dimensions.network.score + (Math.random() - 0.5) * 10 * (1 - ratio * 0.6))));
+      const sysScore = Math.max(50, Math.min(100, Math.round(p.dimensions.system.score + (Math.random() - 0.5) * 10 * (1 - ratio * 0.6))));
+      const scores: Record<SecurityLayer, number> = { data: dataScore, algorithm: algoScore, network: netScore, system: sysScore };
+      const overall = layers.reduce((s, l) => s + scores[l] * dims[l].weight, 0);
+      const rounded = Math.round(overall * 10) / 10;
+      let grade = 'B+';
+      if (rounded >= 90) grade = 'A'; else if (rounded >= 85) grade = 'A-'; else if (rounded >= 80) grade = 'B+'; else if (rounded >= 75) grade = 'B'; else if (rounded >= 70) grade = 'C+'; else grade = 'C';
+      return {
+        time,
+        overall_score: rounded,
+        overall_grade: grade,
+        dimensions: Object.fromEntries(layers.map(l => [l, { score: scores[l] }])) as Record<SecurityLayer, { score: number }>,
+      };
+    });
+    setHistory(initial);
+  }, []);// eslint-disable-line react-hooks/exhaustive-deps
 
   const p = data.global_posture;
 
@@ -285,6 +340,260 @@ const GlobalSecurityPosture: React.FC = () => {
           </Card>
         </Col>
       </Row>
+
+      {/* 态势时序图 */}
+      {history.length >= 1 && (
+        <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+          <Col span={24}>
+            <Card
+              size="small"
+              title={<span><LineChartOutlined /> 综合安全评分时序 <Text type="secondary" style={{ fontSize: 11 }}>每30s采集 · 点击数据点查看各维度评分及趋势</Text></span>}
+              styles={{ body: { padding: '8px 12px' } }}
+            >
+              <ReactECharts
+                option={{
+                  tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(255,255,255,0.95)',
+                    borderColor: '#1677ff',
+                    borderWidth: 2,
+                    padding: [10, 14],
+                    textStyle: { fontSize: 12 },
+                    formatter: (params: any) => {
+                      const p = params[0];
+                      const val = Number(p.value);
+                      const grade = val >= 85 ? 'A' : val >= 80 ? 'B+' : val >= 75 ? 'B' : val >= 70 ? 'C+' : 'C';
+                      const gradeColor = grade.startsWith('A') ? '#52c41a' : grade.startsWith('B') ? '#1677ff' : '#faad14';
+                      const scores = history.map(h => h.overall_score);
+                      const avg = scores.length > 0 ? +(scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : 0;
+                      const diff = +(val - avg).toFixed(1);
+                      const diffLabel = diff > 0 ? `高于均值 ${diff}` : diff < 0 ? `低于均值 ${diff}` : `等于均值`;
+                      const diffColor = diff > 0 ? '#52c41a' : diff < 0 ? '#ff4d4f' : '#999';
+                      return `
+                        <div style="font-size:13px;font-weight:700;margin-bottom:4px">${p.axisValue}</div>
+                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                          <span>综合安全评分</span>
+                          <span style="font-size:20px;font-weight:700;color:${gradeColor}">${val}</span>
+                          <span style="font-size:11px;color:${gradeColor};background:${gradeColor}22;padding:0 6px;border-radius:4px">${grade}</span>
+                        </div>
+                        <div style="font-size:11px;color:${diffColor}">${diffLabel}</div>
+                        <div style="font-size:10px;color:#999;margin-top:4px;border-top:1px solid #eee;padding-top:4px">点击查看各维度详情</div>
+                      `;
+                    },
+                  },
+                  grid: { top: 16, right: 16, bottom: 36, left: 48 },
+                  xAxis: {
+                    type: 'category',
+                    data: history.map(h => h.time),
+                    axisLabel: { fontSize: 10, rotate: 30, color: '#888' },
+                    axisLine: { lineStyle: { color: '#ddd' } },
+                    axisTick: { lineStyle: { color: '#ddd' } },
+                    boundaryGap: false,
+                  },
+                  yAxis: {
+                    type: 'value', min: 60, max: 100,
+                    axisLabel: { fontSize: 10, color: '#888' },
+                    splitLine: { lineStyle: { type: 'dashed', opacity: 0.25, color: '#ccc' } },
+                    axisLine: { show: false },
+                    axisTick: { show: false },
+                  },
+                  dataZoom: [
+                    {
+                      type: 'slider',
+                      show: history.length > 8,
+                      start: 0, end: 100,
+                      height: 14, bottom: 0,
+                      borderColor: '#ddd',
+                      fillerColor: '#1677ff33',
+                      handleStyle: { color: '#1677ff', borderColor: '#1677ff' },
+                      textStyle: { fontSize: 9 },
+                      labelFormatter: (_v: number, vStr: string) => vStr,
+                    },
+                    { type: 'inside', start: 0, end: 100 },
+                  ],
+                  series: [{
+                    type: 'line',
+                    smooth: true,
+                    symbol: 'circle',
+                    data: history.map((h, i) => ({
+                      value: h.overall_score,
+                      itemStyle: {
+                        color: gradeToColor(h.overall_grade),
+                        borderColor: '#fff',
+                        borderWidth: i === history.length - 1 ? 2.5 : 1.5,
+                        shadowBlur: i === history.length - 1 ? 8 : 0,
+                        shadowColor: gradeToColor(h.overall_grade) + '66',
+                      },
+                      symbolSize: i === history.length - 1 ? 10 : 5,
+                    })),
+                    lineStyle: {
+                      width: 2.5,
+                      color: '#1677ff',
+                      shadowBlur: 4,
+                      shadowColor: '#1677ff44',
+                    },
+                    areaStyle: {
+                      color: {
+                        type: 'linear',
+                        x: 0, y: 0, x2: 0, y2: 1,
+                        colorStops: [
+                          { offset: 0, color: '#1677ff55' },
+                          { offset: 0.6, color: '#1677ff22' },
+                          { offset: 1, color: '#1677ff05' },
+                        ],
+                      },
+                    },
+                    markPoint: {
+                      silent: true,
+                      symbol: 'pin',
+                      symbolSize: 36,
+                      data: (() => {
+                        const allScores = history.map(h => h.overall_score);
+                        const maxV = Math.max(...allScores);
+                        const minV = Math.min(...allScores);
+                        const maxI = allScores.indexOf(maxV);
+                        const minI = allScores.indexOf(minV);
+                        return [
+                          { coord: [history[maxI]?.time, maxV] as any, value: maxV, itemStyle: { color: '#52c41a' }, label: { formatter: `最高\n${maxV}`, fontSize: 9, color: '#fff', lineHeight: 12 } },
+                          { coord: [history[minI]?.time, minV] as any, value: minV, itemStyle: { color: '#ff4d4f' }, label: { formatter: `最低\n${minV}`, fontSize: 9, color: '#fff', lineHeight: 12 } },
+                        ];
+                      })(),
+                    },
+                    markLine: {
+                      silent: true, symbol: 'none',
+                      data: (() => {
+                        const allScores = history.map(h => h.overall_score);
+                        const avg = +(allScores.reduce((a, b) => a + b, 0) / allScores.length).toFixed(1);
+                        return [
+                          { yAxis: 90, label: { formatter: 'A 级 90', fontSize: 9, color: '#52c41a', position: 'insideEndTop' }, lineStyle: { type: 'dashed', color: '#52c41a', width: 1, opacity: 0.6 } },
+                          { yAxis: 80, label: { formatter: 'B 级 80', fontSize: 9, color: '#faad14', position: 'insideEndTop' }, lineStyle: { type: 'dashed', color: '#faad14', width: 1, opacity: 0.6 } },
+                          { yAxis: 70, label: { formatter: 'C 级 70', fontSize: 9, color: '#ff4d4f', position: 'insideEndTop' }, lineStyle: { type: 'dashed', color: '#ff4d4f', width: 1, opacity: 0.6 } },
+                          { yAxis: avg, label: { formatter: `均值 ${avg}`, fontSize: 9, color: '#888', position: 'insideEndTop' }, lineStyle: { type: 'dotted', color: '#888', width: 1, opacity: 0.5 } },
+                        ];
+                      })(),
+                    },
+                  }],
+                }}
+                style={{ height: 180 }}
+                onEvents={{
+                  click: (params: any) => {
+                    if (params.componentType === 'series' && params.dataIndex != null) {
+                      const snap = history[params.dataIndex];
+                      if (snap) { setSelectedSnap(snap); setSnapModalOpen(true); }
+                    }
+                  },
+                }}
+              />
+            </Card>
+          </Col>
+        </Row>
+      )}
+
+      {/* 时序快照详情弹窗 */}
+      <Modal
+        title={
+          <Space>
+            <LineChartOutlined />
+            <span>安全态势快照</span>
+            {selectedSnap && <span style={{ fontSize: 13, color: '#666' }}>{selectedSnap.time}</span>}
+          </Space>
+        }
+        open={snapModalOpen}
+        onCancel={() => setSnapModalOpen(false)}
+        footer={null}
+        width={620}
+      >
+        {selectedSnap && (() => {
+          const idx = history.indexOf(selectedSnap);
+          const prev = idx > 0 ? history[idx - 1] : null;
+          const layers: SecurityLayer[] = ['data', 'algorithm', 'network', 'system'];
+          /** 各维度分析函数 */
+          const getAnalysis = (layer: SecurityLayer, score: number, trend: 'up' | 'down' | 'same') => {
+             const level = score >= 85 ? '优' : score >= 75 ? '良' : score >= 65 ? '中' : '差';
+             const trendDesc = trend === 'up' ? '改善' : trend === 'down' ? '恶化' : '稳定';
+             const levelMsg = score >= 85 ? `当前${level}，态势良好` : score >= 75 ? `当前${level}，需关注` : `当前${level}，建议处置`;
+             const trendMsg = trend === 'up' ? `，较前值${trendDesc}` : trend === 'down' ? `，较前值${trendDesc}` : `，较前值${trendDesc}`;
+             return `${levelMsg}${trendMsg}`;
+          };
+          return (
+            <div>
+              <div style={{ textAlign: 'center', marginBottom: 16 }}>
+                <Text type="secondary">综合评分</Text>
+                <div style={{ fontSize: 40, fontWeight: 700, color: gradeToColor(selectedSnap.overall_grade) }}>
+                  {selectedSnap.overall_score}
+                  <Tag color={gradeToColor(selectedSnap.overall_grade)} style={{ fontSize: 14, marginLeft: 8, verticalAlign: 'middle' }}>
+                    {selectedSnap.overall_grade}
+                  </Tag>
+                </div>
+                {prev && (
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    较上一时刻 ({prev.time})
+                    {selectedSnap.overall_score > prev.overall_score
+                      ? <span style={{ color: '#52c41a' }}> 上升 {+(selectedSnap.overall_score - prev.overall_score).toFixed(1)}</span>
+                      : selectedSnap.overall_score < prev.overall_score
+                        ? <span style={{ color: '#ff4d4f' }}> 下降 {+(prev.overall_score - selectedSnap.overall_score).toFixed(1)}</span>
+                        : <span style={{ color: '#999' }}> 持平</span>}
+                  </Text>
+                )}
+              </div>
+              <Row gutter={[12, 12]}>
+                {layers.map(layer => {
+                  const d = selectedSnap.dimensions[layer];
+                  const prevD = prev?.dimensions[layer];
+                  const trend = prevD ? (d.score > prevD.score ? 'up' : d.score < prevD.score ? 'down' : 'same') : 'same';
+                  const analysis = getAnalysis(layer, d.score, trend);
+                  return (
+                    <Col span={12} key={layer}>
+                      <Card
+                        size="small"
+                        styles={{
+                          body: { padding: '10px 14px', background: LAYER_BG[layer], borderRadius: 6 },
+                        }}
+                      >
+                        <Space>
+                          {LAYER_ICONS[layer]}
+                          <Text strong style={{ fontSize: 13 }}>{SECURITY_LAYER_LABELS[layer]}</Text>
+                          {trend === 'up' && <ArrowUpOutlined style={{ color: '#52c41a', fontSize: 12 }} />}
+                          {trend === 'down' && <ArrowDownOutlined style={{ color: '#ff4d4f', fontSize: 12 }} />}
+                          {trend === 'same' && <MinusOutlined style={{ color: '#999', fontSize: 12 }} />}
+                        </Space>
+                        <div style={{ fontSize: 28, fontWeight: 700, color: LAYER_COLORS[layer], marginTop: 4 }}>
+                          {d.score}
+                          {prevD && (
+                            <span style={{ fontSize: 12, marginLeft: 6 }}>
+                              {d.score > prevD.score
+                                ? <span style={{ color: '#52c41a' }}>↑+{d.score - prevD.score}</span>
+                                : d.score < prevD.score
+                                  ? <span style={{ color: '#ff4d4f' }}>↓-{prevD.score - d.score}</span>
+                                  : <span style={{ color: '#999' }}>→0</span>}
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ fontSize: 11, color: '#666', marginTop: 6, lineHeight: 1.5 }}>
+                          {analysis}
+                        </div>
+                        {d.score < 75 && (
+                          <div style={{ marginTop: 4 }}>
+                            {(() => {
+                              const tips: Record<SecurityLayer, string[]> = {
+                                data: ['审查高风险ε任务', '检查关联泄露对', '加强合规审批'],
+                                algorithm: ['检查受攻击任务', '评估恶意节点比例', '验证聚合策略'],
+                                network: ['排查降级链路', '优化通信策略', '监控丢包节点'],
+                                system: ['处理严重告警', '检查异常节点', '评估存储健康'],
+                              };
+                              return tips[layer].map((t, ti) => <Tag key={ti} style={{ fontSize: 9, marginBottom: 2 }}>{t}</Tag>);
+                            })()}
+                          </div>
+                        )}
+                      </Card>
+                    </Col>
+                  );
+                })}
+              </Row>
+            </div>
+          );
+        })()}
+      </Modal>
 
       <Modal
         title={

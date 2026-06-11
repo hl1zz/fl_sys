@@ -8,6 +8,7 @@ from .core.redis import init_redis, close_redis, get_redis
 from .core.cache import cache_clear_all
 from .core.redis_logger import get_stats as get_cache_stats
 from .api.routes import resources, tasks, fraud, chat
+from .api.routes.security import start_background_generator, stop_background_generator
 
 
 
@@ -18,7 +19,12 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     logger.info("Database tables created")
     await init_redis()
+    # 启动安全态势后台数据生成器
+    start_background_generator()
+    logger.info("Security timeline generator started")
     yield
+    stop_background_generator()
+    logger.info("Security timeline generator stopped")
     await close_redis()
     logger.info("Shutting down...")
 
@@ -44,6 +50,8 @@ app.include_router(resources.router, prefix=settings.API_PREFIX, tags=["Resource
 app.include_router(tasks.router, prefix=settings.API_PREFIX, tags=["Tasks"])
 app.include_router(fraud.router, prefix=settings.API_PREFIX, tags=["Fraud Detection"])
 app.include_router(chat.router, prefix=settings.API_PREFIX, tags=["Chat"])
+from .api.routes.security import router as security_router
+app.include_router(security_router, prefix=settings.API_PREFIX, tags=["Security"])
 
 
 @app.get("/health", tags=["Health"])

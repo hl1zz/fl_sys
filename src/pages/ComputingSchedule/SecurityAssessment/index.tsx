@@ -23,6 +23,7 @@ import ChatAssistant from '@/components/Chat/ChatAssistant';
 import type { NodeSecurity, TaskSecurity, DatasetSecurity, NetworkLinkSecurity, ConvergencePoint, StorageClusterHealth, DatasetCorrelationRisk, ComplianceSource, SupercomputingNodeSecurity } from './types';
 import { SECURITY_LAYER_LABELS } from './types';
 import AttackDetectionPanel from './AttackDetectionPanel';
+import LayerTimeline from './LayerTimeline';
 
 const { Text } = Typography;
 
@@ -278,6 +279,8 @@ const SecurityAssessment: React.FC = () => {
                   />
                 </Card>
 
+                <LayerTimeline layer="system" />
+
                 <Card
                   title={<span><AlertOutlined style={{ color: summary.critical_count > 0 ? '#cf1322' : '#d46b08' }} /> 资源告警汇总</span>}
                   extra={<Text type="secondary">来源: 算力任务运营调度 → fact_alert_record · 告警阈值 CPU/内存/GPU ≥ 60 warning, ≥ 80 critical</Text>}
@@ -424,6 +427,8 @@ const SecurityAssessment: React.FC = () => {
             children: (
               <>
                 <AttackDetectionPanel data={data.rational_trust} backdoor={data.backdoor_attack} />
+
+                <LayerTimeline layer="algorithm" />
 
                 {/* 🆕 联邦训练 Loss/Accuracy 曲线（来源：zdg·EdgeControl） */}
                 <Card
@@ -680,6 +685,8 @@ const SecurityAssessment: React.FC = () => {
             label: <span><DatabaseOutlined />{SECURITY_LAYER_LABELS.data} (By Dataset)</span>,
             children: (
               <>
+                <LayerTimeline layer="data" />
+
                 {/* 🆕 非IID数据偏斜安全评估（来源：zdg·EdgeControl） */}
                 <Card
                   title={<span><DatabaseOutlined /> 非IID数据偏斜安全评估<Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>来源: zdg·EdgeControl → 数据分布热力图</Text></span>}
@@ -708,6 +715,8 @@ const SecurityAssessment: React.FC = () => {
             label: <span><WifiOutlined />{SECURITY_LAYER_LABELS.network} (By Network)</span>,
             children: (
               <>
+                <LayerTimeline layer="network" />
+
                 <Card
                   title={<span><SwapOutlined /> 通信性能优化</span>}
                   extra={<Text type="secondary">来源: 资源池管控 → 异构算力模型下的联邦性能优化</Text>}

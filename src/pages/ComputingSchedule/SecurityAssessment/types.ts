@@ -67,6 +67,47 @@ export interface GlobalSecurityPosture {
 }
 
 /* ================================================================
+ * 统一时序数据模型（用于所有时序图）
+ * 设计目标：
+ *  - 可嵌套：一个指标可以包含多个子指标（递归结构）
+ *  - 可拓展：新增指标只需在数组里加一项，无需新增类型
+ *  - 全快照：一个时间点上的完整状态 = 一棵 MetricNode 树
+ *  - 通用性：评分类、资源类、通信类等任何数值指标共用同一结构
+ * ================================================================ */
+
+/** 指标树节点（递归） */
+export interface MetricNode {
+  id: string;                    // 唯一标识，如 "data.epsilon" / "cpu_usage" / "schedule_delay"
+  name: string;                  // 中文展示名
+  value: number;                 // 当前数值
+  weight?: number;               // 在父级中的权重（叶子节点，如 40 表示 40%）
+  unit?: string;                 // 单位，如 '%'/'ms'/'GB'
+  threshold?: {                  // 阈值
+    warning?: number;            // 超过此值进入警告
+    critical?: number;           // 超过此值进入严重
+    reverse?: boolean;           // true=越小越差（默认false=越大越差）
+  };
+  children?: MetricNode[];       // 子指标（递归）
+}
+
+/** 单个时间点的完整快照 */
+export interface TimelineSnapshot {
+  time: string;                  // wall-clock "HH:mm:ss"
+  round?: number;                // 训练轮次（可选）
+  root: MetricNode;              // 根节点 = 完整状态树
+}
+
+/** 指标元数据注册表（用于声明哪些指标需要被追踪） */
+export interface MetricRegistration {
+  id: string;                    // 指标 ID
+  name: string;                  // 中文名
+  parentId?: string;             // 父指标 ID
+  weight?: number;               // 权重
+  unit?: string;                 // 单位
+  threshold?: MetricNode['threshold'];
+}
+
+/* ================================================================
  * 五维下钻数据
  * ================================================================ */
 
